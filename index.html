@@ -255,6 +255,39 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- Confirmation / Edit Modal -->
+  <!-- Full-Screen Discipline Alarm Ringing Overlay (Cannot dismiss without completing task) -->
+  <div id="alarm-ring-overlay" class="hidden fixed inset-0 z-[60] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-3xl bg-slate-900 border-2 border-rose-500/70 shadow-2xl shadow-rose-500/20 p-6 space-y-5 text-white">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center animate-bounce">
+            <i data-lucide="alarm-clock" class="w-6 h-6 text-rose-400"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-rose-400">Alarm Ringing — Complete Task to Stop</p>
+            <h3 id="alarm-ring-label" class="text-xl font-extrabold">Morning Discipline Alarm</h3>
+          </div>
+        </div>
+        <div id="alarm-ring-clock" class="text-2xl font-mono font-extrabold text-amber-400">06:00</div>
+      </div>
+
+      <div id="alarm-ring-user-badge" class="px-3.5 py-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-xs text-indigo-200 flex items-center justify-between gap-2">
+        <span id="alarm-ring-mission-owner">Personal Mission</span>
+        <span id="alarm-ring-task-pill" class="px-2 py-0.5 rounded-full bg-indigo-500/30 text-[10px] font-bold uppercase tracking-wider">Task</span>
+      </div>
+
+      <!-- Dynamic Task Area (Quiz or Belonging Photo) -->
+      <div id="alarm-ring-task-body" class="space-y-4"></div>
+
+      <p id="alarm-ring-feedback" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+        <span>Sound plays until your assigned mission is verified.</span>
+        <button id="alarm-ring-switch-btn" type="button" class="text-indigo-400 hover:underline font-semibold cursor-pointer">No camera? Switch task</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="modal-box" class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden anim-pop">
       <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -579,6 +612,10 @@
           <button type="button" data-nav="focus" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
             <i data-lucide="timer" class="w-4 h-4"></i>
             <span>Focus Timer</span>
+          </button>
+          <button type="button" data-nav="alarms" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="alarm-clock" class="w-4 h-4"></i>
+            <span>Discipline Alarm</span>
           </button>
           <button type="button" data-nav="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
             <i data-lucide="user-circle" class="w-4 h-4"></i>
@@ -1054,6 +1091,138 @@
       </section>
 
       <!-- VIEW 6A: MY PROFILE & PERSONAL DETAILS -->
+      <!-- VIEW: DISCIPLINE ALARM -->
+      <section id="view-alarms" class="hidden app-section space-y-6 anim-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Discipline Alarm</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Every user gets a unique wake-up mission — answer questions or snap a photo of your personal belonging to turn off the alarm.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-right">
+              <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Live Clock</p>
+              <p id="alarm-live-clock" class="text-lg font-mono font-extrabold text-indigo-500">--:--:--</p>
+            </div>
+            <button id="alarm-test-ring-btn" type="button" class="px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-lg shadow-rose-600/20">
+              <i data-lucide="bell-ring" class="w-4 h-4"></i>
+              Test Alarm
+            </button>
+          </div>
+        </div>
+
+        <!-- Personalized Mission Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-600/15 via-violet-600/10 to-emerald-500/15 border border-indigo-500/30 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400">Unique Per User</span>
+              <span id="alarm-user-seed-badge" class="text-[11px] font-mono text-slate-400">Mission Profile</span>
+            </div>
+            <h3 id="alarm-personal-mission-title" class="text-base font-extrabold">Your Assigned Wake-Up Mission</h3>
+            <p id="alarm-personal-mission-desc" class="text-xs text-slate-500 dark:text-slate-300 leading-relaxed"></p>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 max-w-xs">
+            <strong class="text-slate-700 dark:text-slate-200">Tip:</strong> Keep Sankalp open in a tab or installed as an app so web alarms ring right on time.
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Create Alarm Card -->
+          <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-500"></i>
+              Set New Alarm
+            </h3>
+            <form id="alarm-create-form" class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Time <span class="text-rose-400">*</span></label>
+                  <input id="alarm-time-input" type="time" required value="06:00"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Sound Tone</label>
+                  <div class="flex gap-1.5">
+                    <select id="alarm-tone-select" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                      <option value="classic">Classic Bell</option>
+                      <option value="urgent">Urgent Pulse</option>
+                      <option value="chime">Morning Chime</option>
+                    </select>
+                    <button id="alarm-preview-tone-btn" type="button" title="Preview Sound" class="px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                      <i data-lucide="volume-2" class="w-4 h-4 text-indigo-500"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Alarm Label</label>
+                <input id="alarm-label-input" type="text" maxlength="60" placeholder="e.g. 6:00 AM Discipline Wake-Up"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Dismiss Task (To Turn Off Alarm)</label>
+                <select id="alarm-task-mode-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                  <option value="auto">Auto-Unique for Me (Rotates Quiz &amp; Belonging Photo)</option>
+                  <option value="quiz">Answer Wake-Up Questions (2 Questions)</option>
+                  <option value="photo">Send Photo of My Belonging (Camera / Upload)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Repeat Days</label>
+                <div id="alarm-days-picker" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-alarm-day="1" class="alarm-day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">Mon</button>
+                  <button type="button" data-alarm-day="2" class="alarm-day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">Tue</button>
+                  <button type="button" data-alarm-day="3" class="alarm-day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">Wed</button>
+                  <button type="button" data-alarm-day="4" class="alarm-day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">Thu</button>
+                  <button type="button" data-alarm-day="5" class="alarm-day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">Fri</button>
+                  <button type="button" data-alarm-day="6" class="alarm-day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">Sat</button>
+                  <button type="button" data-alarm-day="0" class="alarm-day-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">Sun</button>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition cursor-pointer">
+                Save Discipline Alarm
+              </button>
+            </form>
+
+            <!-- My Personal Belongings Pool -->
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">My Belongings (For Photo Tasks)</h4>
+                <span class="text-[11px] text-slate-400">Personalized for you</span>
+              </div>
+              <div id="alarm-belongings-list" class="flex flex-wrap gap-1.5"></div>
+              <form id="alarm-add-belonging-form" class="flex gap-2">
+                <input id="alarm-new-belonging-input" type="text" maxlength="40" placeholder="Add your item (e.g. Blue Water Bottle, Keys)"
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Add</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Active Alarms & Proof History -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">Your Alarms</h3>
+                <span id="alarm-count-badge" class="text-xs font-semibold text-slate-400">0 active</span>
+              </div>
+              <div id="alarm-list-container" class="space-y-2.5"></div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base">Recent Alarm Dismiss Proofs</h3>
+                <span class="text-[11px] text-slate-400">Saved with your history</span>
+              </div>
+              <div id="alarm-proof-history" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="view-profile" class="hidden app-section space-y-6 anim-in">
         <div>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">My Profile</h2>
@@ -1490,6 +1659,11 @@
           if (!ws.logs || typeof ws.logs !== 'object') ws.logs = {};
           if (!Array.isArray(ws.focusSessions)) ws.focusSessions = [];
           if (!Array.isArray(ws.auditLogs)) ws.auditLogs = [];
+          if (!Array.isArray(ws.alarms)) ws.alarms = [];
+          if (!Array.isArray(ws.alarmLogs)) ws.alarmLogs = [];
+          if (!Array.isArray(ws.belongings) || !ws.belongings.length) {
+            ws.belongings = getDefaultBelongingsForUser(u);
+          }
         });
         data.schemaVersion = DB_SCHEMA_VERSION;
         return data;
@@ -1871,6 +2045,7 @@
       }
 
       function signOut() {
+        stopAlarmWatcher();
         if (currentWorkspace) {
           addAuditLog(currentWorkspace, 'Signed Out', 'Success', 'User ended session cleanly');
           persistRootDB();
@@ -2011,6 +2186,7 @@
         if (nav === 'history') renderHistoryView();
         if (nav === 'analytics') renderAnalyticsView();
         if (nav === 'focus') renderFocusView();
+        if (nav === 'alarms') renderAlarmsView();
         if (nav === 'profile') renderProfileView();
         if (nav === 'feedback') renderFeedbackView();
         if (nav === 'vault') renderVaultView();
@@ -2357,7 +2533,8 @@
               return;
             }
             activeDate = ds;
-            switchAppNav('today');
+            startAlarmWatcher();
+        switchAppNav('today');
           });
         });
 
@@ -3653,6 +3830,471 @@
       }
 
       // ============================================================
+      // 8E-2. DISCIPLINE ALARM (PER-USER UNIQUE QUIZ & BELONGING PHOTO TASKS)
+      // ============================================================
+      const USER_BELONGING_POOLS = [
+        ['Water Bottle', 'Study Desk', 'House Keys', 'Notebook'],
+        ['Toothbrush', 'Running Shoes', 'Backpack', 'Wristwatch'],
+        ['Coffee / Tea Mug', 'Pillow', 'Desk Lamp', 'Earphones'],
+        ['Wallet', 'Charger Cable', 'Favorite Book', 'Door Handle'],
+        ['Towel', 'Pen Stand', 'Window View', 'Specs / Sunglasses'],
+        ['Mirror', 'Comb / Brush', 'Chair', 'Lunch Box']
+      ];
+
+      function hashStringToInt(str) {
+        let h = 2166136261;
+        const s = String(str || 'sankalp');
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function getDefaultBelongingsForUser(user) {
+        const key = (user && (user.id || user.username || user.email)) || 'default';
+        const idx = hashStringToInt(key) % USER_BELONGING_POOLS.length;
+        return USER_BELONGING_POOLS[idx].slice();
+      }
+
+      function getUserAlarmProfile(user) {
+        const key = (user && (user.id || user.username || user.email)) || 'default';
+        const seed = hashStringToInt(key);
+        const primaryType = (seed % 2 === 0) ? 'photo' : 'quiz';
+        const quizStyles = ['Mental Math Sprint', 'Logic & Pattern Check', 'Discipline Focus Quiz'];
+        const quizStyle = quizStyles[seed % quizStyles.length];
+        return { seed, primaryType, quizStyle };
+      }
+
+      function resolveTaskTypeForAlarm(alarm, user) {
+        if (alarm && alarm.taskMode === 'quiz') return 'quiz';
+        if (alarm && alarm.taskMode === 'photo') return 'photo';
+        const today = getTodayISO();
+        const mix = hashStringToInt((user ? user.id : 'u') + '|' + today + '|' + (alarm ? alarm.id : 'test'));
+        return (mix % 2 === 0) ? 'photo' : 'quiz';
+      }
+
+      function pickBelongingForUser(user, alarmId) {
+        const ws = getWorkspace();
+        const list = (ws && Array.isArray(ws.belongings) && ws.belongings.length)
+          ? ws.belongings
+          : getDefaultBelongingsForUser(user);
+        const idx = hashStringToInt((user ? user.id : 'u') + '|' + getTodayISO() + '|' + (alarmId || 'now') + '|' + new Date().getMinutes()) % list.length;
+        return list[idx];
+      }
+
+      function buildUniqueQuestionsForUser(user, count = 2) {
+        const seed = hashStringToInt((user ? user.id : 'u') + '|' + Date.now());
+        const questions = [];
+        const logicBank = [
+          { q: 'If you sleep at 11:00 PM and wake at 5:30 AM, how many minutes did you sleep?', a: '390', hint: '6.5 hours × 60' },
+          { q: 'What is the next number in the sequence: 3, 6, 12, 24, __?', a: '48', hint: 'Doubles each step' },
+          { q: 'How many days are there in 3 full weeks?', a: '21', hint: '3 × 7' },
+          { q: 'If you complete 4 habits every day for 7 days, how many total completions is that?', a: '28', hint: '4 × 7' },
+          { q: 'What is 15% of 200?', a: '30', hint: '10% is 20, 5% is 10' },
+          { q: 'Which comes next: 5, 10, 20, 35, 55, __?', a: '80', hint: 'Differences grow by +5' }
+        ];
+
+        for (let i = 0; i < count; i++) {
+          const mode = (seed + i) % 3;
+          if (mode === 0) {
+            const a = 14 + ((seed + i * 17) % 35);
+            const b = 12 + ((seed + i * 29) % 28);
+            questions.push({ q: `Wake-up Math: What is ${a} + ${b}?`, a: String(a + b), hint: 'Add both numbers' });
+          } else if (mode === 1) {
+            const a = 6 + ((seed + i * 13) % 7);
+            const b = 4 + ((seed + i * 19) % 8);
+            questions.push({ q: `Focus Math: What is ${a} × ${b}?`, a: String(a * b), hint: 'Multiply both numbers' });
+          } else {
+            const item = logicBank[(seed + i * 5) % logicBank.length];
+            questions.push(item);
+          }
+        }
+        return questions;
+      }
+
+      let alarmSoundInterval = null;
+      let alarmTickerInterval = null;
+      let alarmClockInterval = null;
+      let activeRingingAlarm = null;
+      let activeQuizState = null;
+      let activePhotoDataUrl = '';
+      let activeTargetBelonging = '';
+      let lastTriggeredAlarmKeys = new Set();
+
+      function playAlarmBeepOnce(tone = 'classic') {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const pattern = tone === 'urgent'
+            ? [[980, 0, 0.14], [1240, 0.18, 0.14], [980, 0.36, 0.14], [1240, 0.54, 0.14]]
+            : (tone === 'chime'
+              ? [[523.25, 0, 0.22], [659.25, 0.24, 0.22], [783.99, 0.48, 0.35]]
+              : [[880, 0, 0.2], [880, 0.28, 0.2], [1046.5, 0.56, 0.28]]);
+          pattern.forEach(([freq, offset, dur]) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = tone === 'urgent' ? 'sawtooth' : (tone === 'chime' ? 'sine' : 'triangle');
+            osc.frequency.setValueAtTime(freq, now + offset);
+            gain.gain.setValueAtTime(0.18, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + dur);
+          });
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
+        } catch (e) {}
+      }
+
+      function startAlarmSoundLoop(tone = 'classic') {
+        stopAlarmSoundLoop();
+        playAlarmBeepOnce(tone);
+        try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+        alarmSoundInterval = setInterval(() => {
+          playAlarmBeepOnce(tone);
+          try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+        }, 1600);
+      }
+
+      function stopAlarmSoundLoop() {
+        if (alarmSoundInterval) {
+          clearInterval(alarmSoundInterval);
+          alarmSoundInterval = null;
+        }
+        try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+      }
+
+      function renderAlarmTaskInOverlay(taskType) {
+        const body = document.getElementById('alarm-ring-task-body');
+        const pill = document.getElementById('alarm-ring-task-pill');
+        const fb = document.getElementById('alarm-ring-feedback');
+        const switchBtn = document.getElementById('alarm-ring-switch-btn');
+        if (!body) return;
+        fb.classList.add('hidden');
+        fb.textContent = '';
+
+        if (taskType === 'photo') {
+          activePhotoDataUrl = '';
+          activeTargetBelonging = pickBelongingForUser(currentUser, activeRingingAlarm ? activeRingingAlarm.id : 'test');
+          pill.textContent = 'Belonging Photo Mission';
+          switchBtn.textContent = 'No camera? Switch to Questions';
+          switchBtn.dataset.switchTo = 'quiz';
+          body.innerHTML = `
+            <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-3">
+              <p class="text-xs text-slate-300">Take or upload a real photo of your personal belonging to turn off this alarm:</p>
+              <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-center">
+                <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Required Belonging</p>
+                <p class="text-lg font-extrabold text-white mt-0.5">${escapeHtml(activeTargetBelonging)}</p>
+              </div>
+              <label class="block w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-center text-sm font-bold cursor-pointer transition">
+                <span>Open Camera / Choose Photo of ${escapeHtml(activeTargetBelonging)}</span>
+                <input id="alarm-photo-input" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <div id="alarm-photo-preview-wrap" class="hidden space-y-2">
+                <img id="alarm-photo-preview" alt="Captured belonging proof" class="w-full max-h-48 object-cover rounded-xl border border-emerald-500/40" />
+                <button id="alarm-photo-verify-btn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold cursor-pointer transition">
+                  Verify Photo &amp; Stop Alarm
+                </button>
+              </div>
+            </div>
+          `;
+          const inp = document.getElementById('alarm-photo-input');
+          inp.addEventListener('change', (ev) => {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+              fb.textContent = 'Please capture or select a valid image file.';
+              fb.classList.remove('hidden');
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => {
+                // Compress to small proof thumbnail and verify non-blank frame
+                const canvas = document.createElement('canvas');
+                const maxDim = 320;
+                const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                canvas.width = Math.max(40, Math.round(img.width * scale));
+                canvas.height = Math.max(40, Math.round(img.height * scale));
+                const c = canvas.getContext('2d');
+                c.drawImage(img, 0, 0, canvas.width, canvas.height);
+                try {
+                  const px = c.getImageData(0, 0, canvas.width, canvas.height).data;
+                  let sum = 0;
+                  for (let i = 0; i < px.length; i += 16) sum += (px[i] + px[i+1] + px[i+2]) / 3;
+                  const avg = sum / (px.length / 16);
+                  if (avg < 6) {
+                    fb.textContent = 'Photo looks completely pitch black — take a clear photo of your belonging.';
+                    fb.classList.remove('hidden');
+                    return;
+                  }
+                } catch (e) {}
+                activePhotoDataUrl = canvas.toDataURL('image/jpeg', 0.68);
+                document.getElementById('alarm-photo-preview').src = activePhotoDataUrl;
+                document.getElementById('alarm-photo-preview-wrap').classList.remove('hidden');
+                fb.classList.add('hidden');
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+          });
+          document.getElementById('alarm-photo-verify-btn').addEventListener('click', () => {
+            if (!activePhotoDataUrl) {
+              fb.textContent = 'Please take or upload a photo first.';
+              fb.classList.remove('hidden');
+              return;
+            }
+            completeAlarmDismissal('photo', `Photo of ${activeTargetBelonging}`, activePhotoDataUrl);
+          });
+        } else {
+          activeQuizState = { questions: buildUniqueQuestionsForUser(currentUser, 2), index: 0 };
+          pill.textContent = 'Wake-Up Quiz Mission';
+          switchBtn.textContent = 'Prefer Belonging Photo? Switch task';
+          switchBtn.dataset.switchTo = 'photo';
+          renderCurrentQuizQuestion();
+        }
+        refreshIcons();
+      }
+
+      function renderCurrentQuizQuestion() {
+        const body = document.getElementById('alarm-ring-task-body');
+        const fb = document.getElementById('alarm-ring-feedback');
+        if (!body || !activeQuizState) return;
+        const cur = activeQuizState.questions[activeQuizState.index];
+        body.innerHTML = `
+          <form id="alarm-quiz-form" class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>Question ${activeQuizState.index + 1} of ${activeQuizState.questions.length}</span>
+              <span class="text-amber-400 font-semibold">Hint: ${escapeHtml(cur.hint)}</span>
+            </div>
+            <p class="text-base font-bold text-white leading-snug">${escapeHtml(cur.q)}</p>
+            <input id="alarm-quiz-answer" type="text" inputmode="numeric" autocomplete="off" required placeholder="Type your answer..."
+              class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-base font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold cursor-pointer transition">
+              ${activeQuizState.index + 1 === activeQuizState.questions.length ? 'Submit & Stop Alarm' : 'Next Question'}
+            </button>
+          </form>
+        `;
+        const ansInp = document.getElementById('alarm-quiz-answer');
+        setTimeout(() => { try { ansInp.focus(); } catch (e) {} }, 50);
+        document.getElementById('alarm-quiz-form').addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const val = ansInp.value.trim().toLowerCase();
+          if (val === String(cur.a).trim().toLowerCase()) {
+            fb.classList.add('hidden');
+            activeQuizState.index += 1;
+            if (activeQuizState.index >= activeQuizState.questions.length) {
+              completeAlarmDismissal('quiz', `Answered ${activeQuizState.questions.length} wake-up questions`, '');
+            } else {
+              renderCurrentQuizQuestion();
+            }
+          } else {
+            fb.textContent = 'Incorrect answer — alarm stays on! Try again.';
+            fb.classList.remove('hidden');
+            ansInp.value = '';
+            ansInp.focus();
+          }
+        });
+      }
+
+      async function completeAlarmDismissal(taskType, detail, photoThumb) {
+        stopAlarmSoundLoop();
+        const overlay = document.getElementById('alarm-ring-overlay');
+        if (overlay) overlay.classList.add('hidden');
+
+        const ws = getWorkspace();
+        if (ws) {
+          if (!Array.isArray(ws.alarmLogs)) ws.alarmLogs = [];
+          ws.alarmLogs.unshift({
+            id: 'alog_' + Date.now(),
+            alarmLabel: activeRingingAlarm ? activeRingingAlarm.label : 'Discipline Alarm',
+            time: activeRingingAlarm ? activeRingingAlarm.time : new Date().toTimeString().slice(0, 5),
+            taskType,
+            detail,
+            photo: photoThumb || '',
+            dismissedAt: new Date().toISOString()
+          });
+          ws.alarmLogs = ws.alarmLogs.slice(0, 30);
+          addAuditLog(ws, 'Alarm Dismissed', 'Verified', detail);
+          await persistRootDB();
+        }
+        activeRingingAlarm = null;
+        showToast('Mission verified! Alarm turned off — have a disciplined day.', 'success');
+        if (activeNav === 'alarms') renderAlarmsView();
+      }
+
+      function triggerAlarmOverlay(alarm) {
+        if (!currentUser) return;
+        activeRingingAlarm = alarm;
+        const overlay = document.getElementById('alarm-ring-overlay');
+        if (!overlay) return;
+        document.getElementById('alarm-ring-label').textContent = alarm.label || 'Discipline Alarm';
+        document.getElementById('alarm-ring-clock').textContent = alarm.time || new Date().toTimeString().slice(0, 5);
+        document.getElementById('alarm-ring-mission-owner').textContent = `Assigned Mission for ${currentUser.name}`;
+        const taskType = resolveTaskTypeForAlarm(alarm, currentUser);
+        renderAlarmTaskInOverlay(taskType);
+        overlay.classList.remove('hidden');
+        startAlarmSoundLoop(alarm.tone || 'classic');
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Sankalp Alarm: ' + (alarm.label || 'Wake Up!'), {
+              body: `Complete your ${taskType === 'photo' ? 'belonging photo' : 'wake-up quiz'} mission to stop the alarm.`
+            });
+          }
+        } catch (e) {}
+      }
+
+      function checkScheduledAlarms() {
+        if (!currentUser || activeRingingAlarm) return;
+        const ws = getWorkspace();
+        if (!ws || !Array.isArray(ws.alarms) || !ws.alarms.length) return;
+        const now = new Date();
+        const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const dayIdx = now.getDay();
+        const minuteStamp = getTodayISO() + '_' + hhmm;
+
+        for (const alm of ws.alarms) {
+          if (!alm.enabled) continue;
+          const days = Array.isArray(alm.days) ? alm.days : [0,1,2,3,4,5,6];
+          if (days.length && !days.includes(dayIdx)) continue;
+          const triggerKey = alm.id + '_' + minuteStamp;
+          if (alm.time === hhmm && !lastTriggeredAlarmKeys.has(triggerKey)) {
+            lastTriggeredAlarmKeys.add(triggerKey);
+            if (lastTriggeredAlarmKeys.size > 50) lastTriggeredAlarmKeys.clear();
+            triggerAlarmOverlay(alm);
+            break;
+          }
+        }
+      }
+
+      function startAlarmWatcher() {
+        stopAlarmWatcher();
+        alarmTickerInterval = setInterval(checkScheduledAlarms, 5000);
+        alarmClockInterval = setInterval(() => {
+          const el = document.getElementById('alarm-live-clock');
+          if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }, 1000);
+      }
+
+      function stopAlarmWatcher() {
+        if (alarmTickerInterval) { clearInterval(alarmTickerInterval); alarmTickerInterval = null; }
+        if (alarmClockInterval) { clearInterval(alarmClockInterval); alarmClockInterval = null; }
+        stopAlarmSoundLoop();
+      }
+
+      function renderAlarmsView() {
+        if (!currentUser) return;
+        const ws = getWorkspace();
+        if (!Array.isArray(ws.alarms)) ws.alarms = [];
+        if (!Array.isArray(ws.alarmLogs)) ws.alarmLogs = [];
+        if (!Array.isArray(ws.belongings) || !ws.belongings.length) ws.belongings = getDefaultBelongingsForUser(currentUser);
+
+        const clockEl = document.getElementById('alarm-live-clock');
+        if (clockEl) clockEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        const profile = getUserAlarmProfile(currentUser);
+        document.getElementById('alarm-user-seed-badge').textContent = `User Signature #${String(profile.seed).slice(-4)}`;
+        document.getElementById('alarm-personal-mission-title').textContent =
+          `${currentUser.name.split(' ')[0]}'s Personal Dismiss Profile: ${profile.primaryType === 'photo' ? 'Belonging Photo + Quiz Rotation' : profile.quizStyle + ' + Photo Rotation'}`;
+        document.getElementById('alarm-personal-mission-desc').textContent =
+          `Your default belonging targets (${ws.belongings.slice(0, 3).join(', ')}) and quiz questions are uniquely generated for your account — other users receive different items and questions.`;
+
+        // Render belongings chips
+        const belWrap = document.getElementById('alarm-belongings-list');
+        belWrap.innerHTML = ws.belongings.map((item, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+            ${escapeHtml(item)}
+            ${ws.belongings.length > 1 ? `<button type="button" data-del-belonging="${idx}" class="text-slate-400 hover:text-rose-500 cursor-pointer">&times;</button>` : ''}
+          </span>
+        `).join('');
+        belWrap.querySelectorAll('[data-del-belonging]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            ws.belongings.splice(Number(btn.dataset.delBelonging), 1);
+            await persistRootDB();
+            renderAlarmsView();
+          });
+        });
+
+        // Render alarms list
+        const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const activeCount = ws.alarms.filter(a => a.enabled).length;
+        document.getElementById('alarm-count-badge').textContent = `${activeCount} active`;
+        const listEl = document.getElementById('alarm-list-container');
+        if (!ws.alarms.length) {
+          listEl.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">No alarms set yet. Create your first discipline alarm on the left!</p>`;
+        } else {
+          listEl.innerHTML = ws.alarms.map(a => {
+            const taskLabel = a.taskMode === 'photo' ? 'Belonging Photo' : (a.taskMode === 'quiz' ? 'Wake-Up Quiz' : 'Auto-Unique');
+            const daysText = (!a.days || a.days.length === 7) ? 'Every day' : a.days.map(d => dayNames[d]).join(', ');
+            return `
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                  <div class="text-2xl font-mono font-extrabold ${a.enabled ? 'text-indigo-500' : 'text-slate-400'}">${escapeHtml(a.time)}</div>
+                  <div>
+                    <p class="text-sm font-bold">${escapeHtml(a.label || 'Discipline Alarm')}</p>
+                    <p class="text-[11px] text-slate-400">${escapeHtml(daysText)} • <span class="text-emerald-500 font-semibold">${escapeHtml(taskLabel)}</span></p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-alarm-test="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-bold cursor-pointer">Test</button>
+                  <button type="button" data-alarm-toggle="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${a.enabled ? 'bg-emerald-500/20 text-emerald-500' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'}">${a.enabled ? 'ON' : 'OFF'}</button>
+                  <button type="button" data-alarm-del="${escapeHtml(a.id)}" class="px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-rose-500 cursor-pointer">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('[data-alarm-toggle]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const target = ws.alarms.find(x => x.id === btn.dataset.alarmToggle);
+              if (!target) return;
+              target.enabled = !target.enabled;
+              await persistRootDB();
+              renderAlarmsView();
+            });
+          });
+          listEl.querySelectorAll('[data-alarm-test]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const target = ws.alarms.find(x => x.id === btn.dataset.alarmTest);
+              if (target) triggerAlarmOverlay(target);
+            });
+          });
+          listEl.querySelectorAll('[data-alarm-del]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              ws.alarms = ws.alarms.filter(x => x.id !== btn.dataset.alarmDel);
+              await persistRootDB();
+              renderAlarmsView();
+              showToast('Alarm deleted.', 'info');
+            });
+          });
+        }
+
+        // Render recent alarm proof history
+        const histEl = document.getElementById('alarm-proof-history');
+        if (!ws.alarmLogs.length) {
+          histEl.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Completed alarm missions and belonging photo proofs will appear here.</p>`;
+        } else {
+          histEl.innerHTML = ws.alarmLogs.slice(0, 8).map(log => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${log.photo ? `<img src="${log.photo}" alt="Belonging proof" class="w-11 h-11 rounded-lg object-cover border border-emerald-500/40 shrink-0" />` : `<div class="w-11 h-11 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>`}
+                <div class="min-w-0">
+                  <p class="text-xs font-bold truncate">${escapeHtml(log.alarmLabel)} (${escapeHtml(log.time)})</p>
+                  <p class="text-[11px] text-emerald-500 truncate">${escapeHtml(log.detail)}</p>
+                </div>
+              </div>
+              <span class="text-[10px] text-slate-400 whitespace-nowrap">${new Date(log.dismissedAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</span>
+            </div>
+          `).join('');
+        }
+        refreshIcons();
+      }
+
+      // ============================================================
       // 8F. PWA INSTALL & DOWNLOADABLE STANDALONE APP
       // ============================================================
       let deferredInstallPrompt = null;
@@ -3861,6 +4503,16 @@ create policy "Allow app read/write on sankalp_state"
             (rWs.auditLogs || []).forEach(a => audMap.set(a.id, a));
             (lWs.auditLogs || []).forEach(a => { if (!audMap.has(a.id)) audMap.set(a.id, a); });
             rWs.auditLogs = Array.from(audMap.values()).sort((a, b) => (b.id || '').localeCompare(a.id || '')).slice(0, 120);
+            const almMap = new Map();
+            (rWs.alarms || []).forEach(a => almMap.set(a.id, a));
+            (lWs.alarms || []).forEach(a => { if (!almMap.has(a.id)) almMap.set(a.id, a); });
+            rWs.alarms = Array.from(almMap.values());
+            const alogMap = new Map();
+            (rWs.alarmLogs || []).forEach(a => alogMap.set(a.id, a));
+            (lWs.alarmLogs || []).forEach(a => { if (!alogMap.has(a.id)) alogMap.set(a.id, a); });
+            rWs.alarmLogs = Array.from(alogMap.values()).sort((a, b) => (b.id || '').localeCompare(a.id || '')).slice(0, 40);
+            const belSet = new Set([...(rWs.belongings || []), ...(lWs.belongings || [])]);
+            if (belSet.size) rWs.belongings = Array.from(belSet);
           }
         });
 
@@ -4307,6 +4959,64 @@ create policy "Allow app read/write on sankalp_state"
         });
         document.getElementById('sidebar-install-btn').addEventListener('click', openInstallModal);
         document.getElementById('logout-btn').addEventListener('click', signOut);
+
+        // Discipline Alarm Listeners
+        document.getElementById('alarm-ring-switch-btn').addEventListener('click', (ev) => {
+          const nextType = ev.currentTarget.dataset.switchTo || 'quiz';
+          renderAlarmTaskInOverlay(nextType);
+        });
+        document.getElementById('alarm-preview-tone-btn').addEventListener('click', () => {
+          const tone = document.getElementById('alarm-tone-select').value;
+          playAlarmBeepOnce(tone);
+        });
+        document.getElementById('alarm-test-ring-btn').addEventListener('click', () => {
+          const ws = getWorkspace();
+          const first = (ws && ws.alarms && ws.alarms[0]) || { id: 'test_' + Date.now(), time: new Date().toTimeString().slice(0, 5), label: 'Test Discipline Alarm', tone: document.getElementById('alarm-tone-select').value, taskMode: document.getElementById('alarm-task-mode-select').value };
+          triggerAlarmOverlay(first);
+        });
+        document.querySelectorAll('.alarm-day-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            btn.classList.toggle('bg-indigo-600');
+            btn.classList.toggle('text-white');
+            btn.classList.toggle('bg-slate-100');
+            btn.classList.toggle('dark:bg-slate-800');
+            btn.classList.toggle('text-slate-500');
+          });
+        });
+        document.getElementById('alarm-create-form').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const ws = getWorkspace();
+          if (!ws) return;
+          const time = document.getElementById('alarm-time-input').value;
+          if (!time) return showToast('Pick an alarm time.', 'error');
+          const label = document.getElementById('alarm-label-input').value.trim() || 'Discipline Wake-Up';
+          const tone = document.getElementById('alarm-tone-select').value;
+          const taskMode = document.getElementById('alarm-task-mode-select').value;
+          const days = Array.from(document.querySelectorAll('.alarm-day-btn.bg-indigo-600')).map(b => Number(b.dataset.alarmDay));
+          if (!Array.isArray(ws.alarms)) ws.alarms = [];
+          ws.alarms.push({ id: 'alm_' + Date.now(), time, label, tone, taskMode, days: days.length ? days : [0,1,2,3,4,5,6], enabled: true });
+          ws.alarms.sort((a, b) => a.time.localeCompare(b.time));
+          document.getElementById('alarm-label-input').value = '';
+          await persistRootDB();
+          renderAlarmsView();
+          showToast(`Alarm set for ${time}!`, 'success');
+        });
+        document.getElementById('alarm-add-belonging-form').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const inp = document.getElementById('alarm-new-belonging-input');
+          const val = inp.value.trim();
+          if (!val) return;
+          const ws = getWorkspace();
+          if (!ws) return;
+          if (!Array.isArray(ws.belongings)) ws.belongings = getDefaultBelongingsForUser(currentUser);
+          if (!ws.belongings.some(x => x.toLowerCase() === val.toLowerCase())) {
+            ws.belongings.push(val);
+            await persistRootDB();
+            renderAlarmsView();
+            showToast(`Added "${val}" to your photo mission items!`, 'success');
+          }
+          inp.value = '';
+        });
 
         // Modal Close
         document.getElementById('modal-close-btn').addEventListener('click', closeModal);
