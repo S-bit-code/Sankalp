@@ -1,10 +1,11 @@
-const CACHE_NAME = 'sankalp-pwa-v1';
+const CACHE_NAME = 'sankalp-pwa-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-live.gif'
 ];
 
 self.addEventListener('install', (event) => {
