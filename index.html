@@ -1174,8 +1174,20 @@
             <h3 id="alarm-personal-mission-title" class="text-base font-extrabold">Your Assigned Wake-Up Mission</h3>
             <p id="alarm-personal-mission-desc" class="text-xs text-slate-500 dark:text-slate-300 leading-relaxed"></p>
           </div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 max-w-xs">
-            <strong class="text-slate-700 dark:text-slate-200">Tip:</strong> Keep Comeback open in a tab or installed as an app so web alarms ring right on time.
+          <div class="flex flex-col gap-2 max-w-xs w-full">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="alarm-enable-alerts-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span id="alarm-alerts-status-text">Enable Sound &amp; Alerts</span>
+              </button>
+              <button id="alarm-wakelock-btn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span id="alarm-wakelock-label">Nightstand Awake: OFF</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              Tap <strong>Enable Sound &amp; Alerts</strong> once so your browser allows alarm audio. Turn on <strong>Nightstand Awake</strong> to keep your screen from sleeping overnight.
+            </p>
           </div>
         </div>
 
@@ -1484,6 +1496,10 @@
               <i data-lucide="shield-check" class="w-4 h-4"></i>
               Security &amp; RLS
             </button>
+            <button id="admin-otp-settings-btn" type="button" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              OTP Gateway Settings
+            </button>
             <button id="admin-creds-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
               <i data-lucide="key-round" class="w-4 h-4"></i>
               Change Admin ID &amp; Password
@@ -1543,7 +1559,13 @@
         <!-- Search & User Table -->
         <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
           <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 class="font-bold text-base">All Users Directory</h3>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 class="font-bold text-base">All Users Directory</h3>
+              <button id="admin-delete-all-users-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600/15 hover:bg-rose-600 hover:text-white text-rose-500 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                Delete All Users
+              </button>
+            </div>
             <div class="relative w-full sm:w-72">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
               <input id="admin-search-input" type="text" placeholder="Search name, email, or mobile..."
@@ -2162,6 +2184,13 @@
         updateYearCountdown();
         updateReminderDot();
         startReminderLoop();
+        startAlarmWatcher();
+        updateAdminUnreadBadge();
+        if (user && user.role === 'admin') {
+          startAdminNotifWatcher();
+          notifyAdminOfUnreadLogins();
+        }
+        setTimeout(() => showSmartInstallPopup(false), 600);
         switchAppNav(user.role === 'admin' ? 'admin' : 'today');
         refreshIcons();
       }
@@ -2656,11 +2685,7 @@
               return;
             }
             activeDate = ds;
-            startAlarmWatcher();
-        updateAdminUnreadBadge();
-        if (user && user.role === 'admin') { startAdminNotifWatcher(); notifyAdminOfUnreadLogins(); }
-        setTimeout(() => showSmartInstallPopup(false), 600);
-        switchAppNav('today');
+            switchAppNav('today');
           });
         });
 
@@ -2950,11 +2975,19 @@
           const joined = u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—';
           const lastLogin = u.lastLogin ? new Date(u.lastLogin).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'Never';
           const isAdmin = u.role === 'admin';
+          const suspState = checkAndRefreshSuspension(u);
+          if (suspState.autoLifted) { persistRootDB().catch(() => {}); }
           const status = u.status || 'active';
+          const suspSub = (status === 'suspended' && u.suspendedUntil)
+            ? ` • ${escapeHtml(formatSuspensionRemaining(u.suspendedUntil))} left`
+            : (status === 'suspended' ? ' • Indefinite' : '');
+          const suspTitle = (status === 'suspended' && u.suspendedUntil)
+            ? ` title="Suspended until ${escapeHtml(new Date(u.suspendedUntil).toLocaleString())}"`
+            : '';
           const statusBadge = status === 'blocked'
             ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500">Blocked</span>'
             : (status === 'suspended'
-              ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">Suspended</span>'
+              ? `<span${suspTitle} class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">Suspended${suspSub}</span>`
               : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">Active</span>');
 
           return `
@@ -3011,19 +3044,75 @@
         refreshIcons();
       }
 
+      function formatSuspensionRemaining(untilIso) {
+        if (!untilIso) return 'Indefinite';
+        const diffMs = new Date(untilIso).getTime() - Date.now();
+        if (diffMs <= 0) return 'Expired';
+        const totalMins = Math.ceil(diffMs / 60000);
+        const days = Math.floor(totalMins / 1440);
+        const hrs = Math.floor((totalMins % 1440) / 60);
+        const mins = totalMins % 60;
+        if (days > 0) return `${days}d ${hrs}h`;
+        if (hrs > 0) return `${hrs}h ${mins}m`;
+        return `${mins}m`;
+      }
+
+      function checkAndRefreshSuspension(user) {
+        if (!user || (user.status || 'active') !== 'suspended') {
+          return { suspended: false, autoLifted: false };
+        }
+        if (user.suspendedUntil) {
+          const untilMs = new Date(user.suspendedUntil).getTime();
+          if (!isNaN(untilMs) && Date.now() >= untilMs) {
+            user.status = 'active';
+            user.suspendedUntil = null;
+            user.statusReason = '';
+            user.statusUpdatedAt = new Date().toISOString();
+            return { suspended: false, autoLifted: true };
+          }
+          return {
+            suspended: true,
+            autoLifted: false,
+            remaining: formatSuspensionRemaining(user.suspendedUntil),
+            untilText: new Date(user.suspendedUntil).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+          };
+        }
+        return { suspended: true, autoLifted: false, permanent: true };
+      }
+
       function openAdminStatusModal(userId, targetStatus) {
         const u = rootDB.users.find(x => x.id === userId);
         if (!u || u.role === 'admin') return;
         const labels = {
-          suspended: { title: 'Suspend User Account', btn: 'Confirm Suspend', cls: 'bg-amber-500 hover:bg-amber-400 text-slate-950', desc: 'This user will not be able to sign in until you reactivate their account.' },
+          suspended: { title: 'Suspend User Account', btn: 'Confirm Suspend', cls: 'bg-amber-500 hover:bg-amber-400 text-slate-950', desc: 'Choose how long this user should be suspended. Access restores automatically when the timer ends.' },
           blocked: { title: 'Block User Account', btn: 'Confirm Block', cls: 'bg-rose-600 hover:bg-rose-500 text-white', desc: 'This permanently restricts sign-in access until unblocked by the admin.' },
           active: { title: 'Reactivate User Account', btn: 'Restore Access', cls: 'bg-emerald-600 hover:bg-emerald-500 text-white', desc: 'This restores normal login access for the user immediately.' },
         };
         const cfg = labels[targetStatus] || labels.active;
+        const defaultCustom = new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 16);
         openModal(cfg.title, `
           <form id="adm-status-form" class="space-y-4">
             <p class="text-sm text-slate-600 dark:text-slate-300">Account: <strong>${escapeHtml(u.name)}</strong> (${escapeHtml(u.email)})</p>
             <p class="text-xs text-slate-400">${cfg.desc}</p>
+            ${targetStatus === 'suspended' ? `
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Suspension Duration</label>
+                <select id="adm-suspend-duration" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                  <option value="1h">1 Hour</option>
+                  <option value="6h">6 Hours</option>
+                  <option value="24h" selected>24 Hours (1 Day)</option>
+                  <option value="3d">3 Days</option>
+                  <option value="7d">7 Days (1 Week)</option>
+                  <option value="30d">30 Days (1 Month)</option>
+                  <option value="custom">Custom Date &amp; Time...</option>
+                  <option value="indefinite">Indefinite (Until Admin Reactivates)</option>
+                </select>
+              </div>
+              <div id="adm-suspend-custom-wrap" class="hidden">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Suspend Until</label>
+                <input id="adm-suspend-custom-until" type="datetime-local" value="${defaultCustom}"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>` : ''}
             ${targetStatus !== 'active' ? `
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Reason (shown to user on login)</label>
@@ -3037,11 +3126,36 @@
           </form>
         `);
         document.getElementById('adm-st-cancel').addEventListener('click', closeModal);
+        const durSel = document.getElementById('adm-suspend-duration');
+        if (durSel) {
+          durSel.addEventListener('change', () => {
+            document.getElementById('adm-suspend-custom-wrap').classList.toggle('hidden', durSel.value !== 'custom');
+          });
+        }
         document.getElementById('adm-status-form').addEventListener('submit', async (ev) => {
           ev.preventDefault();
           u.status = targetStatus;
           u.statusReason = targetStatus === 'active' ? '' : (document.getElementById('adm-status-reason').value.trim());
           u.statusUpdatedAt = new Date().toISOString();
+          if (targetStatus === 'suspended') {
+            const durVal = document.getElementById('adm-suspend-duration').value;
+            const msMap = { '1h': 3600000, '6h': 21600000, '24h': 86400000, '3d': 259200000, '7d': 604800000, '30d': 2592000000 };
+            if (durVal === 'indefinite') {
+              u.suspendedUntil = null;
+            } else if (durVal === 'custom') {
+              const rawDt = document.getElementById('adm-suspend-custom-until').value;
+              const dtMs = rawDt ? new Date(rawDt).getTime() : 0;
+              if (!dtMs || dtMs <= Date.now()) {
+                showToast('Please choose a future date and time.', 'error');
+                return;
+              }
+              u.suspendedUntil = new Date(dtMs).toISOString();
+            } else {
+              u.suspendedUntil = new Date(Date.now() + (msMap[durVal] || 86400000)).toISOString();
+            }
+          } else {
+            u.suspendedUntil = null;
+          }
           if (rootDB.workspaces[u.id]) {
             addAuditLog(rootDB.workspaces[u.id], `Account ${targetStatus.toUpperCase()} by Admin`, targetStatus === 'active' ? 'Success' : 'Warning', u.statusReason || 'No reason provided');
           }
@@ -3336,6 +3450,74 @@
           closeModal();
           renderAdminView();
           showToast(`Deleted user ${u.name}.`, 'info');
+        });
+      }
+
+      function openAdminDeleteAllUsersModal() {
+        if (!currentUser || currentUser.role !== 'admin') return;
+        const nonAdminUsers = rootDB.users.filter(u => u.role !== 'admin');
+        if (!nonAdminUsers.length) {
+          showToast('There are no regular users to delete (only your Admin account exists).', 'info');
+          return;
+        }
+        const rlsSql = `-- Run in Supabase SQL Editor only if you also want to clear strict RLS tables:\nDELETE FROM public.user_app_data WHERE user_id IN (SELECT id FROM public.profiles WHERE role <> 'admin');\nDELETE FROM public.profiles WHERE role <> 'admin';`;
+        openModal('Delete All Users (Permanent)', `
+          <form id="adm-del-all-form" class="space-y-4">
+            <div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 leading-relaxed">
+              <strong>Warning:</strong> This permanently deletes all <strong>${nonAdminUsers.length} user account(s)</strong>, their habits, logs, alarms, and login alerts from Comeback and syncs the wipe to Supabase. Your <strong>Admin account</strong> will stay safe.
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Type <span class="font-mono text-rose-500">DELETE ALL</span> to confirm</label>
+              <input id="adm-del-all-phrase" type="text" required placeholder="DELETE ALL" autocomplete="off"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Admin Password</label>
+              <input id="adm-del-all-pwd" type="password" required placeholder="Verify admin password"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <details class="rounded-xl bg-slate-100 dark:bg-slate-800/70 p-3 text-xs">
+              <summary class="font-semibold cursor-pointer text-slate-600 dark:text-slate-300">Optional: Supabase RLS Table Cleanup SQL</summary>
+              <pre class="mt-2 p-2 rounded-lg bg-slate-950 text-emerald-300 text-[11px] overflow-x-auto select-all">${escapeHtml(rlsSql)}</pre>
+            </details>
+            <p id="adm-del-all-err" class="hidden text-xs font-semibold text-rose-500"></p>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" id="adm-del-all-cancel" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Delete All ${nonAdminUsers.length} User(s)</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('adm-del-all-cancel').addEventListener('click', closeModal);
+        document.getElementById('adm-del-all-form').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const errEl = document.getElementById('adm-del-all-err');
+          errEl.classList.add('hidden');
+          const phrase = document.getElementById('adm-del-all-phrase').value.trim();
+          const pwd = document.getElementById('adm-del-all-pwd').value;
+          if (phrase !== 'DELETE ALL') {
+            errEl.textContent = 'Please type DELETE ALL exactly to confirm.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const checkH = await hashPassword(pwd, currentUser.salt);
+          if (checkH !== currentUser.pwdHash) {
+            errEl.textContent = 'Incorrect admin password.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const removedIds = new Set(nonAdminUsers.map(u => u.id));
+          rootDB.users = rootDB.users.filter(u => u.role === 'admin');
+          removedIds.forEach(id => { delete rootDB.workspaces[id]; });
+          if (Array.isArray(rootDB.loginNotifications)) {
+            rootDB.loginNotifications = rootDB.loginNotifications.filter(n => !removedIds.has(n.userId));
+          }
+          const ws = getWorkspace();
+          if (ws) addAuditLog(ws, 'Deleted All Users', 'Warning', `Removed ${removedIds.size} non-admin account(s)`);
+          await persistRootDB();
+          closeModal();
+          renderAdminView();
+          updateAdminUnreadBadge();
+          showToast(`Deleted all ${removedIds.size} user account(s). Admin account preserved.`, 'success');
         });
       }
 
@@ -4050,11 +4232,150 @@
       let activeTargetBelonging = '';
       let lastTriggeredAlarmKeys = new Set();
 
+      let sharedAlarmAudioCtx = null;
+      let alarmHtmlAudioEl = null;
+      let alarmWavCache = {};
+      let alarmWakeLockSentinel = null;
+      let alarmAudioUnlocked = false;
+      const ALARM_TRIGGERED_STORAGE_KEY = 'Comeback_triggered_alarms_v2';
+
+      function loadTriggeredAlarmKeys() {
+        try {
+          const raw = sessionStorage.getItem(ALARM_TRIGGERED_STORAGE_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) lastTriggeredAlarmKeys = new Set(arr.slice(-80));
+          }
+        } catch (e) {}
+      }
+      function saveTriggeredAlarmKeys() {
+        try {
+          sessionStorage.setItem(ALARM_TRIGGERED_STORAGE_KEY, JSON.stringify(Array.from(lastTriggeredAlarmKeys).slice(-80)));
+        } catch (e) {}
+      }
+      loadTriggeredAlarmKeys();
+
+      function buildAlarmWavUrl(tone = 'classic') {
+        if (alarmWavCache[tone]) return alarmWavCache[tone];
+        try {
+          const sampleRate = 22050;
+          const durationSec = 1.4;
+          const numSamples = Math.floor(sampleRate * durationSec);
+          const buffer = new ArrayBuffer(44 + numSamples * 2);
+          const view = new DataView(buffer);
+          const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+          writeStr(0, 'RIFF');
+          view.setUint32(4, 36 + numSamples * 2, true);
+          writeStr(8, 'WAVE');
+          writeStr(12, 'fmt ');
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, 'data');
+          view.setUint32(40, numSamples * 2, true);
+
+          const notes = tone === 'urgent'
+            ? [[980, 0.0, 0.14], [1280, 0.18, 0.14], [980, 0.36, 0.14], [1280, 0.54, 0.14]]
+            : (tone === 'chime'
+              ? [[523.25, 0.0, 0.24], [659.25, 0.26, 0.24], [783.99, 0.52, 0.36]]
+              : [[880, 0.0, 0.20], [880, 0.28, 0.20], [1046.5, 0.56, 0.30]]);
+
+          for (let i = 0; i < numSamples; i++) {
+            const t = i / sampleRate;
+            let sample = 0;
+            for (const [freq, start, dur] of notes) {
+              if (t >= start && t <= start + dur) {
+                const localT = t - start;
+                const env = Math.min(1, localT * 40) * Math.max(0, 1 - localT / dur);
+                const wave = tone === 'urgent'
+                  ? (Math.sin(2 * Math.PI * freq * t) + 0.4 * Math.sin(4 * Math.PI * freq * t))
+                  : Math.sin(2 * Math.PI * freq * t);
+                sample += wave * env * 0.45;
+              }
+            }
+            const clamped = Math.max(-1, Math.min(1, sample));
+            view.setInt16(44 + i * 2, Math.floor(clamped * 32767), true);
+          }
+          const url = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+          alarmWavCache[tone] = url;
+          return url;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function unlockAlarmAudio() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!sharedAlarmAudioCtx) sharedAlarmAudioCtx = new AudioCtx();
+            if (sharedAlarmAudioCtx.state === 'suspended') {
+              sharedAlarmAudioCtx.resume().catch(() => {});
+            }
+          }
+          alarmAudioUnlocked = true;
+          updateAlarmAlertsStatusUI();
+        } catch (e) {}
+      }
+
+      function updateAlarmAlertsStatusUI() {
+        const lbl = document.getElementById('alarm-alerts-status-text');
+        if (!lbl) return;
+        const notifOk = ('Notification' in window) && Notification.permission === 'granted';
+        if (alarmAudioUnlocked && notifOk) {
+          lbl.textContent = 'Sound & Alerts Ready ✓';
+        } else if (alarmAudioUnlocked) {
+          lbl.textContent = 'Sound Ready • Tap for Alerts';
+        } else {
+          lbl.textContent = 'Enable Sound & Alerts';
+        }
+      }
+
+      async function toggleAlarmWakeLock() {
+        const lbl = document.getElementById('alarm-wakelock-label');
+        if (!('wakeLock' in navigator)) {
+          showToast('Screen Wake Lock is not supported in this browser. Keep the screen on manually.', 'info');
+          return;
+        }
+        try {
+          if (alarmWakeLockSentinel) {
+            await alarmWakeLockSentinel.release();
+            alarmWakeLockSentinel = null;
+            if (lbl) lbl.textContent = 'Nightstand Awake: OFF';
+            showToast('Nightstand Awake mode turned off.', 'info');
+          } else {
+            alarmWakeLockSentinel = await navigator.wakeLock.request('screen');
+            alarmWakeLockSentinel.addEventListener('release', () => {
+              alarmWakeLockSentinel = null;
+              const l = document.getElementById('alarm-wakelock-label');
+              if (l) l.textContent = 'Nightstand Awake: OFF';
+            });
+            if (lbl) lbl.textContent = 'Nightstand Awake: ON ✓';
+            showToast('Nightstand Awake ON — screen will stay awake for your alarm.', 'success');
+          }
+        } catch (e) {
+          showToast('Could not enable Screen Wake Lock: ' + (e.message || 'blocked'), 'error');
+        }
+      }
+
+      document.addEventListener('pointerdown', unlockAlarmAudio, { once: true, passive: true });
+      document.addEventListener('keydown', unlockAlarmAudio, { once: true, passive: true });
+
       function playAlarmBeepOnce(tone = 'classic') {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          if (!sharedAlarmAudioCtx || sharedAlarmAudioCtx.state === 'closed') {
+            sharedAlarmAudioCtx = new AudioCtx();
+          }
+          const ctx = sharedAlarmAudioCtx;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
           const now = ctx.currentTime;
           const pattern = tone === 'urgent'
             ? [[980, 0, 0.14], [1240, 0.18, 0.14], [980, 0.36, 0.14], [1240, 0.54, 0.14]]
@@ -4066,24 +4387,33 @@
             const gain = ctx.createGain();
             osc.type = tone === 'urgent' ? 'sawtooth' : (tone === 'chime' ? 'sine' : 'triangle');
             osc.frequency.setValueAtTime(freq, now + offset);
-            gain.gain.setValueAtTime(0.18, now + offset);
+            gain.gain.setValueAtTime(0.24, now + offset);
             gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.start(now + offset);
             osc.stop(now + offset + dur);
           });
-          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
         } catch (e) {}
       }
 
       function startAlarmSoundLoop(tone = 'classic') {
         stopAlarmSoundLoop();
+        unlockAlarmAudio();
+        try {
+          const wavUrl = buildAlarmWavUrl(tone);
+          if (wavUrl) {
+            alarmHtmlAudioEl = new Audio(wavUrl);
+            alarmHtmlAudioEl.loop = true;
+            alarmHtmlAudioEl.volume = 1.0;
+            alarmHtmlAudioEl.play().catch(() => {});
+          }
+        } catch (e) {}
         playAlarmBeepOnce(tone);
-        try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+        try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
         alarmSoundInterval = setInterval(() => {
           playAlarmBeepOnce(tone);
-          try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+          try { if (navigator.vibrate) navigator.vibrate([400, 150, 400]); } catch (e) {}
         }, 1600);
       }
 
@@ -4091,6 +4421,10 @@
         if (alarmSoundInterval) {
           clearInterval(alarmSoundInterval);
           alarmSoundInterval = null;
+        }
+        if (alarmHtmlAudioEl) {
+          try { alarmHtmlAudioEl.pause(); alarmHtmlAudioEl.currentTime = 0; } catch (e) {}
+          alarmHtmlAudioEl = null;
         }
         try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
       }
@@ -4281,18 +4615,23 @@
         const ws = getWorkspace();
         if (!ws || !Array.isArray(ws.alarms) || !ws.alarms.length) return;
         const now = new Date();
-        const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const nowTotalMin = now.getHours() * 60 + now.getMinutes();
         const dayIdx = now.getDay();
-        const minuteStamp = getTodayISO() + '_' + hhmm;
+        const todayIso = getTodayISO();
 
         for (const alm of ws.alarms) {
-          if (!alm.enabled) continue;
+          if (!alm.enabled || !alm.time || !alm.time.includes(':')) continue;
           const days = Array.isArray(alm.days) ? alm.days : [0,1,2,3,4,5,6];
           if (days.length && !days.includes(dayIdx)) continue;
-          const triggerKey = alm.id + '_' + minuteStamp;
-          if (alm.time === hhmm && !lastTriggeredAlarmKeys.has(triggerKey)) {
+          const [ah, am] = alm.time.split(':').map(Number);
+          if (isNaN(ah) || isNaN(am)) continue;
+          const almTotalMin = ah * 60 + am;
+          const diffMin = nowTotalMin - almTotalMin;
+          const triggerKey = alm.id + '_' + todayIso + '_' + alm.time;
+          // Trigger on exact minute OR catch up within 10 minutes if browser tab slept
+          if (diffMin >= 0 && diffMin <= 10 && !lastTriggeredAlarmKeys.has(triggerKey)) {
             lastTriggeredAlarmKeys.add(triggerKey);
-            if (lastTriggeredAlarmKeys.size > 50) lastTriggeredAlarmKeys.clear();
+            saveTriggeredAlarmKeys();
             triggerAlarmOverlay(alm);
             break;
           }
@@ -4301,12 +4640,20 @@
 
       function startAlarmWatcher() {
         stopAlarmWatcher();
-        alarmTickerInterval = setInterval(checkScheduledAlarms, 5000);
+        checkScheduledAlarms();
+        alarmTickerInterval = setInterval(checkScheduledAlarms, 1000);
         alarmClockInterval = setInterval(() => {
           const el = document.getElementById('alarm-live-clock');
           if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         }, 1000);
       }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkScheduledAlarms();
+        }
+      });
+      window.addEventListener('focus', () => checkScheduledAlarms());
 
       function stopAlarmWatcher() {
         if (alarmTickerInterval) { clearInterval(alarmTickerInterval); alarmTickerInterval = null; }
@@ -4381,6 +4728,10 @@
               const target = ws.alarms.find(x => x.id === btn.dataset.alarmToggle);
               if (!target) return;
               target.enabled = !target.enabled;
+              if (target.enabled) {
+                lastTriggeredAlarmKeys.delete(target.id + '_' + getTodayISO() + '_' + target.time);
+                saveTriggeredAlarmKeys();
+              }
               await persistRootDB();
               renderAlarmsView();
             });
@@ -4627,9 +4978,14 @@
         if (!token) return { ok: false, msg: 'Invalid Comeback QR code.' };
         const user = rootDB.users.find(u => u.qrToken === token);
         if (!user) return { ok: false, msg: 'No member matches this QR code (it may have been reset).' };
+        const susp = checkAndRefreshSuspension(user);
+        if (susp.autoLifted) { await persistRootDB(); }
         const status = user.status || 'active';
         if (status === 'blocked') return { ok: false, msg: `Account blocked by admin.${user.statusReason ? ' ' + user.statusReason : ''}` };
-        if (status === 'suspended') return { ok: false, msg: `Account suspended by admin.${user.statusReason ? ' ' + user.statusReason : ''}` };
+        if (status === 'suspended') {
+          const untilMsg = susp.untilText ? ` until ${susp.untilText} (${susp.remaining} left)` : ' indefinitely';
+          return { ok: false, msg: `Account suspended${untilMsg}.${user.statusReason ? ' ' + user.statusReason : ''}` };
+        }
 
         user.lastLogin = new Date().toISOString();
         if (!rootDB.workspaces[user.id]) {
@@ -5321,6 +5677,427 @@ create policy "Allow app read/write on sankalp_state"
         }
       }
 
+
+      // ============================================================
+      // 8G. 2-STEP OTP SECURITY ENGINE (EMAIL + MOBILE SMS + GATEWAY)
+      // ============================================================
+      function getOtpConfig() {
+        if (!rootDB.otpConfig || typeof rootDB.otpConfig !== 'object') {
+          rootDB.otpConfig = {
+            emailProvider: 'none', // 'none' | 'supabase' | 'emailjs' | 'webhook'
+            emailjsServiceId: '',
+            emailjsTemplateId: '',
+            emailjsPublicKey: '',
+            emailWebhookUrl: '',
+            smsProvider: 'none',   // 'none' | 'supabase' | 'webhook'
+            smsWebhookUrl: '',
+            webhookSecret: '',
+            strictLiveOnly: false
+          };
+        }
+        return rootDB.otpConfig;
+      }
+
+      function generateSecureOtp6() {
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return String(100000 + (arr[0] % 900000));
+      }
+
+      function maskEmail(em) {
+        if (!em || !em.includes('@')) return em || '—';
+        const [u, d] = em.split('@');
+        return (u.length <= 2 ? u[0] + '*' : u.slice(0, 2) + '***' + u.slice(-1)) + '@' + d;
+      }
+
+      function maskPhone(ph) {
+        if (!ph) return '—';
+        const s = ph.trim();
+        if (s.length <= 4) return '****';
+        return s.slice(0, Math.max(2, s.length - 6)) + '****' + s.slice(-2);
+      }
+
+      async function dispatchOtpChannel(channel, destination, code, purpose) {
+        const cfg = getOtpConfig();
+        if (!destination) {
+          return { ok: false, live: false, error: `No ${channel === 'email' ? 'email address' : 'mobile number'} on file.` };
+        }
+        if (channel === 'email') {
+          if (cfg.emailProvider === 'supabase' && supabaseClient && supabaseClient.auth) {
+            try {
+              const { error } = await supabaseClient.auth.signInWithOtp({
+                email: destination,
+                options: { shouldCreateUser: true }
+              });
+              if (error) return { ok: false, live: true, error: 'Supabase Email OTP: ' + error.message };
+              return { ok: true, live: true, mode: 'supabase_verify', info: `Real OTP sent to ${maskEmail(destination)} via Supabase.` };
+            } catch (e) {
+              return { ok: false, live: true, error: e.message || 'Supabase Email OTP failed.' };
+            }
+          }
+          if (cfg.emailProvider === 'emailjs' && cfg.emailjsServiceId && cfg.emailjsTemplateId && cfg.emailjsPublicKey) {
+            try {
+              const resp = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  service_id: cfg.emailjsServiceId,
+                  template_id: cfg.emailjsTemplateId,
+                  user_id: cfg.emailjsPublicKey,
+                  template_params: {
+                    to_email: destination,
+                    email: destination,
+                    otp_code: code,
+                    passcode: code,
+                    time: new Date(Date.now() + 5 * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    purpose: purpose || 'Comeback Verification',
+                    app_name: 'Comeback'
+                  }
+                })
+              });
+              if (!resp.ok) {
+                const txt = await resp.text().catch(() => '');
+                return { ok: false, live: true, error: `EmailJS error (${resp.status}): ${txt.slice(0, 120)}` };
+              }
+              return { ok: true, live: true, mode: 'local_code', info: `Real OTP emailed directly to ${maskEmail(destination)}.` };
+            } catch (e) {
+              return { ok: false, live: true, error: 'EmailJS request failed: ' + (e.message || 'network error') };
+            }
+          }
+          if (cfg.emailProvider === 'webhook' && cfg.emailWebhookUrl) {
+            try {
+              const resp = await fetch(cfg.emailWebhookUrl, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...(cfg.webhookSecret ? { 'Authorization': 'Bearer ' + cfg.webhookSecret } : {})
+                },
+                body: JSON.stringify({ channel: 'email', to: destination, otp: code, purpose, app: 'Comeback' })
+              });
+              if (!resp.ok) return { ok: false, live: true, error: `Email webhook returned HTTP ${resp.status}.` };
+              return { ok: true, live: true, mode: 'local_code', info: `Real OTP emailed directly to ${maskEmail(destination)}.` };
+            } catch (e) {
+              return { ok: false, live: true, error: 'Email webhook failed: ' + (e.message || 'network error') };
+            }
+          }
+        } else if (channel === 'mobile') {
+          if (cfg.smsProvider === 'supabase' && supabaseClient && supabaseClient.auth) {
+            try {
+              const e164 = destination.startsWith('+') ? destination.replace(/\s+/g, '') : ('+91' + destination.replace(/\D/g, ''));
+              const { error } = await supabaseClient.auth.signInWithOtp({ phone: e164 });
+              if (error) return { ok: false, live: true, error: 'Supabase SMS OTP: ' + error.message };
+              return { ok: true, live: true, mode: 'supabase_verify', normalizedPhone: e164, info: `Real SMS OTP sent to ${maskPhone(e164)} via Supabase.` };
+            } catch (e) {
+              return { ok: false, live: true, error: e.message || 'Supabase SMS OTP failed.' };
+            }
+          }
+          if (cfg.smsProvider === 'webhook' && cfg.smsWebhookUrl) {
+            try {
+              const resp = await fetch(cfg.smsWebhookUrl, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...(cfg.webhookSecret ? { 'Authorization': 'Bearer ' + cfg.webhookSecret } : {})
+                },
+                body: JSON.stringify({ channel: 'sms', to: destination, otp: code, purpose, app: 'Comeback' })
+              });
+              if (!resp.ok) return { ok: false, live: true, error: `SMS webhook returned HTTP ${resp.status}.` };
+              return { ok: true, live: true, mode: 'local_code', info: `Real SMS OTP sent directly to ${maskPhone(destination)}.` };
+            } catch (e) {
+              return { ok: false, live: true, error: 'SMS webhook failed: ' + (e.message || 'network error') };
+            }
+          }
+        }
+
+        if (cfg.strictLiveOnly) {
+          return {
+            ok: false,
+            live: false,
+            error: `Live ${channel === 'email' ? 'Email' : 'Mobile SMS'} OTP gateway is not configured yet. Connect it in Admin Panel → OTP Gateway Settings.`
+          };
+        }
+        return {
+          ok: true,
+          live: false,
+          mode: 'setup_fallback',
+          fallbackCode: code,
+          info: `Gateway setup pending — using on-screen test code for ${channel === 'email' ? maskEmail(destination) : maskPhone(destination)}.`
+        };
+      }
+
+      async function verifyOtpChannel(channel, destination, enteredCode, expectedRecord) {
+        const clean = (enteredCode || '').replace(/\D/g, '');
+        if (clean.length !== 6) return { ok: false, error: 'Enter the 6-digit OTP code.' };
+        if (!expectedRecord || Date.now() > expectedRecord.expiresAt) {
+          return { ok: false, error: 'OTP expired. Please tap Resend OTP.' };
+        }
+        if (expectedRecord.mode === 'supabase_verify' && supabaseClient && supabaseClient.auth) {
+          try {
+            const payload = channel === 'email'
+              ? { email: destination, token: clean, type: 'email' }
+              : { phone: expectedRecord.normalizedPhone || destination, token: clean, type: 'sms' };
+            const { error } = await supabaseClient.auth.verifyOtp(payload);
+            if (error) return { ok: false, error: 'Invalid or expired OTP (' + error.message + ').' };
+            return { ok: true };
+          } catch (e) {
+            return { ok: false, error: e.message || 'Verification failed.' };
+          }
+        }
+        if (clean !== expectedRecord.code) {
+          return { ok: false, error: `Incorrect ${channel === 'email' ? 'Email' : 'Mobile'} OTP. Please check and try again.` };
+        }
+        return { ok: true };
+      }
+
+      function openAdminOtpGatewayModal() {
+        if (!currentUser || currentUser.role !== 'admin') return;
+        const cfg = getOtpConfig();
+        openModal('OTP Gateway Settings (Email & Mobile SMS)', `
+          <form id="adm-otp-cfg-form" class="space-y-4">
+            <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Connect a live Email &amp; SMS provider so 6-digit OTPs land directly in users' inboxes and phones. Until connected, Comeback runs in <strong>Setup Mode</strong> so you are never locked out.
+            </div>
+            <div class="space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-400">1. Email OTP Delivery</p>
+              <select id="otp-cfg-email-provider" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                <option value="none" ${cfg.emailProvider === 'none' ? 'selected' : ''}>Not Connected (Setup Mode)</option>
+                <option value="emailjs" ${cfg.emailProvider === 'emailjs' ? 'selected' : ''}>EmailJS (Free 200/mo — Direct from Browser)</option>
+                <option value="supabase" ${cfg.emailProvider === 'supabase' ? 'selected' : ''}>Supabase Auth Email OTP</option>
+                <option value="webhook" ${cfg.emailProvider === 'webhook' ? 'selected' : ''}>Custom Email Webhook / Edge Function (Brevo / Resend)</option>
+              </select>
+              <div id="otp-emailjs-fields" class="${cfg.emailProvider === 'emailjs' ? '' : 'hidden'} grid grid-cols-1 gap-2 pt-1">
+                <input id="otp-ejs-service" type="text" value="${escapeHtml(cfg.emailjsServiceId || '')}" placeholder="EmailJS Service ID (e.g. service_xxxx)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+                <input id="otp-ejs-template" type="text" value="${escapeHtml(cfg.emailjsTemplateId || '')}" placeholder="EmailJS Template ID (vars: {{to_email}}, {{otp_code}})" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+                <input id="otp-ejs-key" type="text" value="${escapeHtml(cfg.emailjsPublicKey || '')}" placeholder="EmailJS Public Key" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+              </div>
+              <div id="otp-email-webhook-fields" class="${cfg.emailProvider === 'webhook' ? '' : 'hidden'} pt-1">
+                <input id="otp-email-webhook" type="url" value="${escapeHtml(cfg.emailWebhookUrl || '')}" placeholder="https://your-project.supabase.co/functions/v1/send-otp" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+              </div>
+            </div>
+
+            <div class="space-y-2.5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">2. Mobile SMS OTP Delivery</p>
+              <select id="otp-cfg-sms-provider" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                <option value="none" ${cfg.smsProvider === 'none' ? 'selected' : ''}>Not Connected (Setup Mode)</option>
+                <option value="supabase" ${cfg.smsProvider === 'supabase' ? 'selected' : ''}>Supabase Phone Auth (Twilio / Vonage / MessageBird)</option>
+                <option value="webhook" ${cfg.smsProvider === 'webhook' ? 'selected' : ''}>Custom SMS Webhook / Edge Function (Fast2SMS / MSG91)</option>
+              </select>
+              <div id="otp-sms-webhook-fields" class="${cfg.smsProvider === 'webhook' ? '' : 'hidden'} pt-1">
+                <input id="otp-sms-webhook" type="url" value="${escapeHtml(cfg.smsWebhookUrl || '')}" placeholder="https://your-project.supabase.co/functions/v1/send-sms-otp" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Optional Webhook Bearer Token</label>
+              <input id="otp-webhook-secret" type="password" value="${escapeHtml(cfg.webhookSecret || '')}" placeholder="Optional Authorization secret for custom webhooks" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+            </div>
+
+            <label class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+              <input id="otp-strict-live" type="checkbox" ${cfg.strictLiveOnly ? 'checked' : ''} class="mt-0.5 rounded accent-indigo-600" />
+              <span><strong>Strict Live Delivery Only:</strong> Block login/signup if a gateway is not connected (only enable after testing live Email &amp; SMS delivery).</span>
+            </label>
+
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" id="adm-otp-cancel" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer">Save OTP Settings</button>
+            </div>
+          </form>
+        `);
+        const emSel = document.getElementById('otp-cfg-email-provider');
+        const smSel = document.getElementById('otp-cfg-sms-provider');
+        emSel.addEventListener('change', () => {
+          document.getElementById('otp-emailjs-fields').classList.toggle('hidden', emSel.value !== 'emailjs');
+          document.getElementById('otp-email-webhook-fields').classList.toggle('hidden', emSel.value !== 'webhook');
+        });
+        smSel.addEventListener('change', () => {
+          document.getElementById('otp-sms-webhook-fields').classList.toggle('hidden', smSel.value !== 'webhook');
+        });
+        document.getElementById('adm-otp-cancel').addEventListener('click', closeModal);
+        document.getElementById('adm-otp-cfg-form').addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          cfg.emailProvider = emSel.value;
+          cfg.emailjsServiceId = document.getElementById('otp-ejs-service').value.trim();
+          cfg.emailjsTemplateId = document.getElementById('otp-ejs-template').value.trim();
+          cfg.emailjsPublicKey = document.getElementById('otp-ejs-key').value.trim();
+          cfg.emailWebhookUrl = document.getElementById('otp-email-webhook').value.trim();
+          cfg.smsProvider = smSel.value;
+          cfg.smsWebhookUrl = document.getElementById('otp-sms-webhook').value.trim();
+          cfg.webhookSecret = document.getElementById('otp-webhook-secret').value.trim();
+          cfg.strictLiveOnly = document.getElementById('otp-strict-live').checked;
+          await persistRootDB();
+          closeModal();
+          showToast('OTP Gateway settings saved & synced!', 'success');
+        });
+      }
+
+      // Reusable OTP Verification Modal:
+      // - mode = 'signup' (forces BOTH email & mobile verification)
+      // - mode = 'login' | 'admin_login' (lets user/admin choose Email, Mobile, or Both)
+      function openOtpChallengeModal({ mode, title, email, phone, defaultChoice = 'both', onVerified }) {
+        const hasEmail = Boolean(email && email.includes('@'));
+        const hasPhone = Boolean(phone && phone.replace(/\D/g, '').length >= 7);
+        const forceBoth = mode === 'signup';
+        let selectedChoice = forceBoth ? 'both' : (defaultChoice === 'mobile' && !hasPhone ? 'email' : (defaultChoice === 'both' && !hasPhone ? 'email' : defaultChoice));
+        const otpState = { email: null, mobile: null, sent: false };
+
+        openModal(title || 'OTP Security Verification', `
+          <div id="otp-modal-root" class="space-y-4">
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              ${forceBoth
+                ? 'To create your Comeback ID, verify <strong>both your Email ID and Mobile Number</strong> using the 6-digit OTP codes sent to each.'
+                : 'Choose where you want to receive your 6-digit login security OTP:'}
+            </p>
+
+            ${!forceBoth ? `
+              <div id="otp-channel-selector" class="grid grid-cols-3 gap-2">
+                <button type="button" data-otp-choice="email" ${!hasEmail ? 'disabled' : ''} class="otp-choice-btn p-2.5 rounded-xl border text-center transition cursor-pointer ${!hasEmail ? 'opacity-40 cursor-not-allowed' : ''}">
+                  <p class="text-xs font-bold">Email</p>
+                  <p class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(maskEmail(email))}</p>
+                </button>
+                <button type="button" data-otp-choice="mobile" ${!hasPhone ? 'disabled' : ''} class="otp-choice-btn p-2.5 rounded-xl border text-center transition cursor-pointer ${!hasPhone ? 'opacity-40 cursor-not-allowed' : ''}">
+                  <p class="text-xs font-bold">Mobile</p>
+                  <p class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(hasPhone ? maskPhone(phone) : 'Not set')}</p>
+                </button>
+                <button type="button" data-otp-choice="both" ${(!hasEmail || !hasPhone) ? 'disabled' : ''} class="otp-choice-btn p-2.5 rounded-xl border text-center transition cursor-pointer ${(!hasEmail || !hasPhone) ? 'opacity-40 cursor-not-allowed' : ''}">
+                  <p class="text-xs font-bold">Both</p>
+                  <p class="text-[10px] text-slate-400 truncate mt-0.5">Email + SMS</p>
+                </button>
+              </div>
+              <button id="otp-send-now-btn" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer transition">
+                Send OTP Code(s)
+              </button>
+            ` : ''}
+
+            <div id="otp-status-banners" class="space-y-2"></div>
+
+            <form id="otp-verify-form" class="${forceBoth ? '' : 'hidden'} space-y-3.5">
+              <div id="otp-email-input-wrap" class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Email OTP (${escapeHtml(maskEmail(email))})</label>
+                  <button type="button" id="otp-resend-email-btn" class="text-[11px] font-semibold text-indigo-400 hover:underline cursor-pointer">Resend Email OTP</button>
+                </div>
+                <input id="otp-email-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit Email OTP"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-base font-mono tracking-[0.35em] text-center font-bold" />
+              </div>
+
+              <div id="otp-mobile-input-wrap" class="space-y-1">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mobile SMS OTP (${escapeHtml(maskPhone(phone))})</label>
+                  <button type="button" id="otp-resend-mobile-btn" class="text-[11px] font-semibold text-emerald-400 hover:underline cursor-pointer">Resend SMS OTP</button>
+                </div>
+                <input id="otp-mobile-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit Mobile OTP"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-base font-mono tracking-[0.35em] text-center font-bold" />
+              </div>
+
+              <p id="otp-verify-err" class="hidden text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></p>
+
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="otp-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+                <button type="submit" id="otp-confirm-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Verify &amp; Continue</button>
+              </div>
+            </form>
+          </div>
+        `);
+
+        const errEl = document.getElementById('otp-verify-err');
+        const bannersEl = document.getElementById('otp-status-banners');
+        const formEl = document.getElementById('otp-verify-form');
+        const emailWrap = document.getElementById('otp-email-input-wrap');
+        const mobileWrap = document.getElementById('otp-mobile-input-wrap');
+
+        function updateChoiceButtons() {
+          document.querySelectorAll('.otp-choice-btn').forEach(btn => {
+            const active = btn.dataset.otpChoice === selectedChoice;
+            btn.className = `otp-choice-btn p-2.5 rounded-xl border text-center transition cursor-pointer ${active ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300' : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'} ${btn.disabled ? 'opacity-40 cursor-not-allowed' : ''}`;
+          });
+          emailWrap.classList.toggle('hidden', selectedChoice === 'mobile');
+          mobileWrap.classList.toggle('hidden', selectedChoice === 'email');
+        }
+        updateChoiceButtons();
+
+        document.querySelectorAll('.otp-choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            selectedChoice = btn.dataset.otpChoice;
+            updateChoiceButtons();
+          });
+        });
+
+        async function sendSelectedOtps(onlyChannel = null) {
+          errEl.classList.add('hidden');
+          const needEmail = onlyChannel ? (onlyChannel === 'email') : (selectedChoice === 'email' || selectedChoice === 'both');
+          const needMobile = onlyChannel ? (onlyChannel === 'mobile') : (selectedChoice === 'mobile' || selectedChoice === 'both');
+          const messages = [];
+
+          if (needEmail) {
+            const code = generateSecureOtp6();
+            const res = await dispatchOtpChannel('email', email, code, title);
+            if (!res.ok) {
+              errEl.textContent = res.error;
+              errEl.classList.remove('hidden');
+              return false;
+            }
+            otpState.email = { code, expiresAt: Date.now() + 5 * 60000, mode: res.mode };
+            messages.push(res.fallbackCode
+              ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200"><strong>Email OTP (Setup Mode):</strong> <span class="font-mono text-sm font-extrabold tracking-widest">${res.fallbackCode}</span><br><span class="text-[11px] opacity-80">Connect EmailJS or Supabase in Admin → OTP Gateway for real inbox delivery.</span></div>`
+              : `<div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs text-emerald-300">✓ ${escapeHtml(res.info)}</div>`);
+          }
+          if (needMobile) {
+            const code = generateSecureOtp6();
+            const res = await dispatchOtpChannel('mobile', phone, code, title);
+            if (!res.ok) {
+              errEl.textContent = res.error;
+              errEl.classList.remove('hidden');
+              return false;
+            }
+            otpState.mobile = { code, expiresAt: Date.now() + 5 * 60000, mode: res.mode, normalizedPhone: res.normalizedPhone };
+            messages.push(res.fallbackCode
+              ? `<div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200"><strong>Mobile SMS OTP (Setup Mode):</strong> <span class="font-mono text-sm font-extrabold tracking-widest">${res.fallbackCode}</span><br><span class="text-[11px] opacity-80">Connect SMS Webhook or Supabase Phone Auth in Admin → OTP Gateway for real SMS.</span></div>`
+              : `<div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs text-emerald-300">✓ ${escapeHtml(res.info)}</div>`);
+          }
+          bannersEl.innerHTML = messages.join('');
+          otpState.sent = true;
+          formEl.classList.remove('hidden');
+          updateChoiceButtons();
+          return true;
+        }
+
+        const sendBtn = document.getElementById('otp-send-now-btn');
+        if (sendBtn) {
+          sendBtn.addEventListener('click', async () => {
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending OTP...';
+            await sendSelectedOtps();
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Resend OTP Code(s)';
+          });
+        }
+        document.getElementById('otp-resend-email-btn').addEventListener('click', () => sendSelectedOtps('email'));
+        document.getElementById('otp-resend-mobile-btn').addEventListener('click', () => sendSelectedOtps('mobile'));
+        document.getElementById('otp-cancel-btn').addEventListener('click', closeModal);
+
+        if (forceBoth) {
+          sendSelectedOtps();
+        }
+
+        formEl.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          errEl.classList.add('hidden');
+          const needEmail = selectedChoice === 'email' || selectedChoice === 'both';
+          const needMobile = selectedChoice === 'mobile' || selectedChoice === 'both';
+          if (needEmail) {
+            const r1 = await verifyOtpChannel('email', email, document.getElementById('otp-email-code').value, otpState.email);
+            if (!r1.ok) { errEl.textContent = r1.error; errEl.classList.remove('hidden'); return; }
+          }
+          if (needMobile) {
+            const r2 = await verifyOtpChannel('mobile', phone, document.getElementById('otp-mobile-code').value, otpState.mobile);
+            if (!r2.ok) { errEl.textContent = r2.error; errEl.classList.remove('hidden'); return; }
+          }
+          closeModal();
+          if (typeof onVerified === 'function') await onVerified(selectedChoice);
+        });
+      }
+
       function openAdminCredentialsModal() {
         if (!currentUser || currentUser.role !== 'admin') return;
         openModal('Change Admin ID & Password', `
@@ -5336,6 +6113,11 @@ create policy "Allow app read/write on sankalp_state"
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Admin Username <span class="text-rose-400">*</span></label>
               <input id="adm-new-username" type="text" required minlength="3" maxlength="24" value="${escapeHtml(currentUser.username || 'shadab_admin')}" placeholder="my_admin_id"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Admin Mobile Number (for Login OTP)</label>
+              <input id="adm-new-phone" type="tel" value="${escapeHtml(currentUser.phone || '')}" placeholder="+91 9876543210"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm font-mono" />
             </div>
             <div>
@@ -5394,8 +6176,10 @@ create policy "Allow app read/write on sankalp_state"
             return;
           }
 
+          const newPhone = (document.getElementById('adm-new-phone')?.value || '').trim();
           currentUser.email = newEmail;
           currentUser.username = newUsername;
+          currentUser.phone = newPhone;
           if (newPwd) {
             const freshSalt = generateSalt();
             currentUser.salt = freshSalt;
@@ -5729,10 +6513,28 @@ create policy "Allow app read/write on sankalp_state"
           ws.alarms.push({ id: 'alm_' + Date.now(), time, label, tone, taskMode, days: days.length ? days : [0,1,2,3,4,5,6], enabled: true });
           ws.alarms.sort((a, b) => a.time.localeCompare(b.time));
           document.getElementById('alarm-label-input').value = '';
+          unlockAlarmAudio();
           await persistRootDB();
           renderAlarmsView();
-          showToast(`Alarm set for ${time}!`, 'success');
+          startAlarmWatcher();
+          showToast(`Alarm set for ${time}! Keep sound enabled so it rings loudly.`, 'success');
         });
+        const almAlertsBtn = document.getElementById('alarm-enable-alerts-btn');
+        if (almAlertsBtn) {
+          almAlertsBtn.addEventListener('click', async () => {
+            unlockAlarmAudio();
+            playAlarmBeepOnce('chime');
+            if ('Notification' in window && Notification.permission !== 'granted') {
+              try { await Notification.requestPermission(); } catch (e) {}
+            }
+            updateAlarmAlertsStatusUI();
+            showToast('Alarm sound unlocked & alerts checked!', 'success');
+          });
+        }
+        const almWakeBtn = document.getElementById('alarm-wakelock-btn');
+        if (almWakeBtn) {
+          almWakeBtn.addEventListener('click', toggleAlarmWakeLock);
+        }
         document.getElementById('alarm-add-belonging-form').addEventListener('submit', async (ev) => {
           ev.preventDefault();
           const inp = document.getElementById('alarm-new-belonging-input');
@@ -5857,51 +6659,63 @@ create policy "Allow app read/write on sankalp_state"
             return showAuthError('register-error', 'An account with this email or mobile number already exists. Please Sign In.');
           }
 
-          const salt = generateSalt();
-          const pwdHash = await hashPassword(password, salt);
-          const nowIso = new Date().toISOString();
-          const userObj = {
-            id: uid('usr'),
-            name,
-            username,
+          openOtpChallengeModal({
+            mode: 'signup',
+            title: 'Verify Email & Mobile to Create ID',
             email,
             phone,
-            photo: pendingRegPhoto,
-            role: 'user',
-            goal,
-            salt,
-            pwdHash,
-            createdAt: nowIso,
-            lastLogin: nowIso,
-          };
-          rootDB.users.push(userObj);
-          rootDB.workspaces[userObj.id] = {
-            habits: getStarterHabits(),
-            logs: {},
-            focusSessions: [],
-            auditLogs: [],
-          };
-          addAuditLog(rootDB.workspaces[userObj.id], 'Account Created', 'Success', `Registered as ${email}`);
-          await persistRootDB();
-          updateAuthMeta();
-          document.getElementById('register-form').reset();
-          pendingRegPhoto = '';
-          document.getElementById('reg-photo-preview').innerHTML = '<i data-lucide="user" class="w-5 h-5"></i>';
-          document.getElementById('reg-photo-label').textContent = 'Upload & crop your photo';
-          document.getElementById('reg-username-status').classList.add('hidden');
-          refreshIcons();
-          document.getElementById('pwd-strength-bar').style.width = '0%';
-          document.getElementById('pwd-strength-label').textContent = 'Weak';
-          switchAuthTab('login');
-          document.getElementById('login-identifier').value = email;
-          document.getElementById('login-password').value = '';
-          document.getElementById('login-password').focus();
-          const ls = document.getElementById('login-success');
-          if (ls) {
-            ls.textContent = 'Account created successfully! Please sign in with your email and password.';
-            ls.classList.remove('hidden');
-          }
-          showToast('Account created! Please sign in with your credentials.', 'success');
+            defaultChoice: 'both',
+            onVerified: async () => {
+              const salt = generateSalt();
+              const pwdHash = await hashPassword(password, salt);
+              const nowIso = new Date().toISOString();
+              const userObj = {
+                id: uid('usr'),
+                name,
+                username,
+                email,
+                phone,
+                emailVerified: true,
+                phoneVerified: true,
+                otpPreference: 'both',
+                photo: pendingRegPhoto,
+                role: 'user',
+                goal,
+                salt,
+                pwdHash,
+                createdAt: nowIso,
+                lastLogin: nowIso,
+              };
+              rootDB.users.push(userObj);
+              rootDB.workspaces[userObj.id] = {
+                habits: getStarterHabits(),
+                logs: {},
+                focusSessions: [],
+                auditLogs: [],
+              };
+              addAuditLog(rootDB.workspaces[userObj.id], 'Account Created', 'Success', `Verified Email & Mobile OTP (${email})`);
+              await persistRootDB();
+              updateAuthMeta();
+              document.getElementById('register-form').reset();
+              pendingRegPhoto = '';
+              document.getElementById('reg-photo-preview').innerHTML = '<i data-lucide="user" class="w-5 h-5"></i>';
+              document.getElementById('reg-photo-label').textContent = 'Upload & crop your photo';
+              document.getElementById('reg-username-status').classList.add('hidden');
+              refreshIcons();
+              document.getElementById('pwd-strength-bar').style.width = '0%';
+              document.getElementById('pwd-strength-label').textContent = 'Weak';
+              switchAuthTab('login');
+              document.getElementById('login-identifier').value = email;
+              document.getElementById('login-password').value = '';
+              document.getElementById('login-password').focus();
+              const ls = document.getElementById('login-success');
+              if (ls) {
+                ls.textContent = 'Email & Mobile verified! Account created — sign in with your password & OTP.';
+                ls.classList.remove('hidden');
+              }
+              showToast('Email & Mobile verified! Account created.', 'success');
+            }
+          });
         });
 
         // Login Submit (Password Only)
@@ -5939,25 +6753,39 @@ create policy "Allow app read/write on sankalp_state"
           }
           clearLoginLockState();
 
+          const susp = checkAndRefreshSuspension(user);
+          if (susp.autoLifted) { await persistRootDB(); }
           const userStatus = user.status || 'active';
           if (userStatus === 'blocked') {
             const reason = user.statusReason ? ` Reason: ${user.statusReason}` : '';
             return showAuthError('login-error', `Your account has been blocked by the admin.${reason}`);
           }
           if (userStatus === 'suspended') {
+            const untilMsg = susp.untilText ? ` until ${susp.untilText} (${susp.remaining} remaining)` : ' indefinitely';
             const reason = user.statusReason ? ` Reason: ${user.statusReason}` : '';
-            return showAuthError('login-error', `Your account is currently suspended by the admin.${reason}`);
+            return showAuthError('login-error', `Your account is suspended${untilMsg}.${reason}`);
           }
 
-          user.lastLogin = new Date().toISOString();
-          if (!rootDB.workspaces[user.id]) {
-            rootDB.workspaces[user.id] = { habits: getStarterHabits(), logs: {}, focusSessions: [], auditLogs: [] };
-          }
-          addAuditLog(rootDB.workspaces[user.id], 'Signed In', 'Success', 'Password verified');
-          recordUserLoginNotification(user, 'Password');
-          await persistRootDB();
-          showToast(`Welcome back, ${user.name.split(' ')[0]}!`, 'success');
-          enterDashboard(user);
+          openOtpChallengeModal({
+            mode: 'login',
+            title: '2-Step Login OTP Verification',
+            email: user.email,
+            phone: user.phone,
+            defaultChoice: user.otpPreference || 'both',
+            onVerified: async (chosenChannel) => {
+              user.otpPreference = chosenChannel;
+              user.lastLogin = new Date().toISOString();
+              if (!rootDB.workspaces[user.id]) {
+                rootDB.workspaces[user.id] = { habits: getStarterHabits(), logs: {}, focusSessions: [], auditLogs: [] };
+              }
+              const chLabel = chosenChannel === 'both' ? 'Email + Mobile OTP' : (chosenChannel === 'mobile' ? 'Mobile OTP' : 'Email OTP');
+              addAuditLog(rootDB.workspaces[user.id], 'Signed In', 'Success', `Password + ${chLabel}`);
+              recordUserLoginNotification(user, `Password + ${chLabel}`);
+              await persistRootDB();
+              showToast(`Verified! Welcome back, ${user.name.split(' ')[0]}!`, 'success');
+              enterDashboard(user);
+            }
+          });
         });
 
         // Forgot Password Flow (Identity Verification + Password Reset)
@@ -6096,16 +6924,25 @@ create policy "Allow app read/write on sankalp_state"
               err.classList.remove('hidden');
               return;
             }
-            adminUser.lastLogin = new Date().toISOString();
-            if (!rootDB.workspaces[adminUser.id]) {
-              rootDB.workspaces[adminUser.id] = { habits: getStarterHabits(), logs: {}, focusSessions: [], auditLogs: [] };
-            }
-            addAuditLog(rootDB.workspaces[adminUser.id], 'Admin Login', 'Success', 'Opened owner dashboard');
-            recordUserLoginNotification(adminUser, 'Admin Password');
-            await persistRootDB();
-            closeModal();
-            showToast('Admin Panel unlocked.', 'success');
-            enterDashboard(adminUser);
+            openOtpChallengeModal({
+              mode: 'admin_login',
+              title: 'Admin 2-Step Security OTP',
+              email: adminUser.email,
+              phone: adminUser.phone,
+              defaultChoice: adminUser.phone ? 'both' : 'email',
+              onVerified: async (chosenChannel) => {
+                adminUser.lastLogin = new Date().toISOString();
+                if (!rootDB.workspaces[adminUser.id]) {
+                  rootDB.workspaces[adminUser.id] = { habits: getStarterHabits(), logs: {}, focusSessions: [], auditLogs: [] };
+                }
+                const chLabel = chosenChannel === 'both' ? 'Email + Mobile OTP' : (chosenChannel === 'mobile' ? 'Mobile OTP' : 'Email OTP');
+                addAuditLog(rootDB.workspaces[adminUser.id], 'Admin Login', 'Success', `Admin Password + ${chLabel}`);
+                recordUserLoginNotification(adminUser, `Admin + ${chLabel}`);
+                await persistRootDB();
+                showToast('Admin Panel unlocked securely.', 'success');
+                enterDashboard(adminUser);
+              }
+            });
           });
         });
 
@@ -6117,6 +6954,10 @@ create policy "Allow app read/write on sankalp_state"
         if (admSecBtn) admSecBtn.addEventListener('click', openSecurityUpgradeModal);
         const admCredsBtn = document.getElementById('admin-creds-btn');
         if (admCredsBtn) admCredsBtn.addEventListener('click', openAdminCredentialsModal);
+        const admOtpBtn = document.getElementById('admin-otp-settings-btn');
+        if (admOtpBtn) admOtpBtn.addEventListener('click', openAdminOtpGatewayModal);
+        const admDelAllBtn = document.getElementById('admin-delete-all-users-btn');
+        if (admDelAllBtn) admDelAllBtn.addEventListener('click', openAdminDeleteAllUsersModal);
         const qrLoginBtn = document.getElementById('open-qr-login-btn');
         if (qrLoginBtn) qrLoginBtn.addEventListener('click', openQrLoginModal);
         const idDlBtn = document.getElementById('idcard-download-btn');
