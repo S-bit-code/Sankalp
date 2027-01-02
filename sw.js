@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sankalp-pwa-v4';
+const CACHE_NAME = 'sankalp-pwa-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',

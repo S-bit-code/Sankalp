@@ -272,6 +272,137 @@
     .volt-live-icon {
       animation: voltRingPulse 2.4s ease-in-out infinite;
     }
+
+    /* 3D Lanyard ID Card & Elastic Ribbon Stretching */
+    .idcard-stage {
+      perspective: 1400px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .lanyard-rig {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      animation: lanyardSway 5.5s ease-in-out infinite;
+      will-change: transform;
+    }
+    .lanyard-rig.dragging {
+      animation: none;
+    }
+    @keyframes lanyardSway {
+      0%, 100% { transform: rotate(-1.4deg); }
+      50% { transform: rotate(1.4deg); }
+    }
+    .lanyard-ribbon {
+      width: 44px;
+      height: 82px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255,255,255,0.09) 0px,
+          rgba(255,255,255,0.09) 2px,
+          transparent 2px,
+          transparent 5px
+        ),
+        linear-gradient(180deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%);
+      border-left: 1px solid rgba(255,255,255,0.18);
+      border-right: 1px solid rgba(15,23,42,0.45);
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.3), 0 8px 18px rgba(37,99,235,0.35);
+      transform-origin: top center;
+      transition: height 0.55s cubic-bezier(0.22, 1.45, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1.45, 0.36, 1);
+      position: relative;
+      border-radius: 0 0 4px 4px;
+    }
+    .lanyard-ribbon.dragging {
+      transition: none;
+    }
+    .lanyard-clip {
+      width: 56px;
+      height: 46px;
+      margin-top: -6px;
+      margin-bottom: -14px;
+      z-index: 20;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .lanyard-clip-top {
+      width: 52px;
+      height: 24px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 45%, #94a3b8 100%);
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    }
+    .lanyard-clip-hook {
+      width: 18px;
+      height: 24px;
+      margin-top: -3px;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(90deg, #e2e8f0 0%, #ffffff 50%, #94a3b8 100%);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.35);
+    }
+    .idcard-3d-shell {
+      width: 310px;
+      max-width: 90vw;
+      height: 486px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.22, 1.18, 0.36, 1);
+      cursor: grab;
+      touch-action: none;
+    }
+    .idcard-3d-shell:active {
+      cursor: grabbing;
+    }
+    .idcard-3d-shell.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .idcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 26px;
+      padding: 13px;
+      background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 42%, #2563eb 72%, #1e3a8a 100%);
+      box-shadow:
+        0 24px 50px rgba(15, 23, 42, 0.55),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+    .idcard-face-back {
+      transform: rotateY(180deg);
+    }
+    .idcard-slot-cutout {
+      width: 58px;
+      height: 11px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      margin: 2px auto 10px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.7);
+    }
+    .idcard-inner-sheet {
+      flex: 1;
+      border-radius: 17px;
+      background: #ffffff;
+      color: #0f172a;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1.5px rgba(203,213,225,0.9);
+      display: flex;
+      flex-direction: column;
+    }
+    .idcard-signature {
+      font-family: 'Brush Script MT', 'Segoe Script', Georgia, cursive;
+      font-style: italic;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100 transition-colors duration-300">
@@ -668,15 +799,23 @@
             <i data-lucide="alarm-clock" class="w-4 h-4"></i>
             <span>Discipline Alarm</span>
           </button>
+          <button type="button" data-nav="idcard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="badge-check" class="w-4 h-4"></i>
+            <span>My ID Card</span>
+          </button>
           <button type="button" data-nav="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
             <i data-lucide="user-circle" class="w-4 h-4"></i>
             <span>My Profile</span>
+          </button>
+          <button type="button" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>Settings</span>
           </button>
           <button type="button" data-nav="feedback" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
             <i data-lucide="message-square-plus" class="w-4 h-4"></i>
             <span>Feedback & Requests</span>
           </button>
-          <button type="button" data-nav="vault" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+          <button type="button" id="vault-nav-btn" data-nav="vault" class="hidden nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
             <i data-lucide="database" class="w-4 h-4"></i>
             <span>Database & Security</span>
           </button>
@@ -693,7 +832,7 @@
       <!-- User Profile Footer -->
       <div class="p-4 border-t border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-3 mb-3">
-          <div id="user-avatar" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold flex items-center justify-center shrink-0">
+          <div id="user-avatar" title="Click to view profile photo" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-bold flex items-center justify-center shrink-0 cursor-pointer hover:ring-2 hover:ring-indigo-400 transition">
             U
           </div>
           <div class="min-w-0 flex-1">
@@ -1198,7 +1337,7 @@
               <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-500"></i>
               Set New Alarm
             </h3>
-            <form id="alarm-create-form" class="space-y-3.5">
+            <form id="alarm-create-form" class="space-y-3.5" novalidate>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Time <span class="text-rose-400">*</span></label>
@@ -1416,6 +1555,255 @@
       </section>
 
       <!-- VIEW 6B: FEEDBACK & UPDATE REQUESTS (PRIVATE TO ADMIN) -->
+
+      <!-- VIEW: INTERACTIVE 3D LANYARD ID CARD -->
+      <section id="view-idcard" class="hidden app-section space-y-6 anim-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">My Comeback ID Card</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Pull down to stretch the lanyard ribbon, click your photo to zoom, or flip the card to reveal your scannable Login QR Code.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="lanyard-flip-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-lg shadow-indigo-600/20">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              Flip Card
+            </button>
+            <button id="lanyard-pull-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer">
+              <i data-lucide="move-vertical" class="w-4 h-4"></i>
+              Stretch Ribbon
+            </button>
+            <button id="lanyard-download-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Download PNG
+            </button>
+            <button id="lanyard-reset-qr-btn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
+              Reset QR
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-b from-slate-100 via-sky-50 to-indigo-100/70 dark:from-slate-900 dark:via-slate-950 dark:to-indigo-950/50 border border-slate-200 dark:border-slate-800 px-4 pb-12 pt-0 flex flex-col items-center overflow-hidden relative">
+          <!-- Top Lanyard Anchor Bar -->
+          <div class="w-28 h-2.5 rounded-b-full bg-slate-800 dark:bg-slate-700 shadow-md z-30"></div>
+
+          <!-- Interactive Hanging Rig -->
+          <div class="idcard-stage flex flex-col items-center">
+            <div id="lanyard-rig" class="lanyard-rig">
+              <div id="lanyard-ribbon" class="lanyard-ribbon"></div>
+              <div class="lanyard-clip">
+                <div class="lanyard-clip-top"></div>
+                <div class="lanyard-clip-hook"></div>
+              </div>
+
+              <!-- 3D Flippable Vertical Aluminum Metallic ID Card -->
+              <div id="lanyard-card-3d" class="idcard-3d-shell" title="Drag down to stretch ribbon • Tap to flip">
+                <!-- FRONT FACE -->
+                <div class="idcard-face idcard-face-front">
+                  <div class="idcard-slot-cutout"></div>
+                  <div class="idcard-inner-sheet">
+                    <!-- Decorative Left Navy-Blue Curved Wave -->
+                    <svg class="absolute inset-y-0 left-0 h-full w-24 pointer-events-none" viewBox="0 0 100 440" preserveAspectRatio="none">
+                      <path d="M0,0 L72,0 C18,125 18,315 72,440 L0,440 Z" fill="#1e2952" />
+                      <path d="M0,0 L52,0 C5,125 5,315 52,440 L0,440 Z" fill="#2563eb" opacity="0.45" />
+                    </svg>
+
+                    <div class="relative z-10 flex flex-col items-center text-center px-5 pt-4 pb-3 flex-1">
+                      <!-- Brand Header -->
+                      <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-950 border border-lime-400/50 shrink-0 volt-live-icon">
+                          <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Comeback" class="comeback-live-icon-img w-full h-full object-cover" />
+                        </div>
+                        <div class="text-left leading-tight">
+                          <p class="text-xs font-black tracking-[0.18em] text-slate-900">COMEBACK</p>
+                          <p class="text-[9px] font-bold uppercase tracking-widest text-blue-600">Discipline Vault</p>
+                        </div>
+                      </div>
+
+                      <!-- Circular Clickable User Photo -->
+                      <div id="lanyard-id-photo" title="Click to view full photo" class="w-28 h-28 rounded-full border-4 border-[#1e2952] shadow-lg bg-gradient-to-br from-indigo-600 to-blue-500 text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden cursor-pointer hover:scale-105 transition">
+                        U
+                      </div>
+
+                      <h3 id="lanyard-id-name" class="mt-3 text-lg font-black tracking-tight text-slate-900 uppercase leading-tight truncate max-w-full">Member Name</h3>
+                      <p id="lanyard-id-role" class="text-xs font-bold text-blue-600 mt-0.5 truncate max-w-full">Discipline Member</p>
+
+                      <!-- Details Table -->
+                      <div class="mt-3.5 w-full pl-5 pr-1 text-left text-[11px] space-y-1.5 text-slate-700">
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-12 font-bold text-slate-500 shrink-0">ID</span>
+                          <span class="text-slate-400">:</span>
+                          <span id="lanyard-id-code" class="font-mono font-bold text-slate-900 truncate">CB-0000</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-12 font-bold text-slate-500 shrink-0">User</span>
+                          <span class="text-slate-400">:</span>
+                          <span id="lanyard-id-username" class="font-mono font-semibold text-blue-700 truncate">@member</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-12 font-bold text-slate-500 shrink-0">Email</span>
+                          <span class="text-slate-400">:</span>
+                          <span id="lanyard-id-email" class="truncate font-medium">member@email.com</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-12 font-bold text-slate-500 shrink-0">Phone</span>
+                          <span class="text-slate-400">:</span>
+                          <span id="lanyard-id-phone" class="font-mono truncate">+91 —</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="w-12 font-bold text-slate-500 shrink-0">Joined</span>
+                          <span class="text-slate-400">:</span>
+                          <span id="lanyard-id-joined" class="truncate">—</span>
+                        </div>
+                      </div>
+
+                      <!-- Footer Barcode Strip -->
+                      <div class="mt-auto pt-3 w-full flex flex-col items-center">
+                        <div class="h-6 w-40 opacity-80" style="background: repeating-linear-gradient(90deg, #0f172a 0px, #0f172a 2px, transparent 2px, transparent 4px, #0f172a 4px, #0f172a 5px, transparent 5px, transparent 8px);"></div>
+                        <p class="text-[9px] font-bold tracking-widest text-slate-500 mt-1">TAP CARD TO FLIP FOR QR LOGIN</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- BACK FACE -->
+                <div class="idcard-face idcard-face-back">
+                  <div class="idcard-slot-cutout"></div>
+                  <div class="idcard-inner-sheet">
+                    <!-- Top Navy Arc -->
+                    <svg class="absolute top-0 inset-x-0 w-full h-16 pointer-events-none" viewBox="0 0 300 65" preserveAspectRatio="none">
+                      <path d="M0,0 L300,0 L300,32 Q150,0 0,32 Z" fill="#1e2952" />
+                    </svg>
+
+                    <div class="relative z-10 flex flex-col items-center text-center px-5 pt-7 pb-4 flex-1">
+                      <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg overflow-hidden bg-slate-950 border border-lime-400/50 shrink-0">
+                          <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Comeback" class="comeback-live-icon-img w-full h-full object-cover" />
+                        </div>
+                        <p class="text-xs font-black tracking-[0.18em] text-slate-900">COMEBACK</p>
+                      </div>
+
+                      <!-- Scannable Login QR Code -->
+                      <div class="mt-3 p-2.5 rounded-2xl bg-white border-2 border-[#1e2952] shadow-md">
+                        <canvas id="lanyard-id-qr-canvas" width="144" height="144" class="w-36 h-36 block"></canvas>
+                      </div>
+                      <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 mt-2">Scan QR Code for Instant Login</p>
+
+                      <!-- Member Rules -->
+                      <ul class="mt-3 text-left text-[10.5px] text-slate-600 space-y-1.5 w-full px-1 leading-snug">
+                        <li class="flex items-start gap-1.5">
+                          <span class="w-1.5 h-1.5 rounded-full bg-[#1e2952] mt-1 shrink-0"></span>
+                          <span>This personal ID card grants encrypted QR access to your Comeback habit &amp; alarm vault.</span>
+                        </li>
+                        <li class="flex items-start gap-1.5">
+                          <span class="w-1.5 h-1.5 rounded-full bg-[#1e2952] mt-1 shrink-0"></span>
+                          <span>Keep your QR private. Reset it anytime if your card is shared or lost.</span>
+                        </li>
+                      </ul>
+
+                      <!-- Signature -->
+                      <div class="mt-auto pt-3 w-full flex flex-col items-center">
+                        <p class="text-[9px] font-semibold uppercase tracking-widest text-slate-400">Authorized Signature</p>
+                        <p class="idcard-signature text-2xl text-slate-800 leading-none mt-1">Shadab Alam</p>
+                        <div class="w-28 h-px bg-slate-300 mt-1"></div>
+                        <p class="text-[9px] text-slate-400 mt-1">© 2027 Comeback • Official Pass</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-6 text-xs text-slate-500 dark:text-slate-400 text-center">
+            Tip: Grab and pull the ID card downward to feel the elastic lanyard stretch, or tap anywhere on the card to flip between Front &amp; QR Back.
+          </p>
+        </div>
+      </section>
+
+      <!-- VIEW: ACCOUNT SETTINGS (OTP PASSWORD CHANGE & PREFERENCES) -->
+      <section id="view-settings" class="hidden app-section space-y-6 anim-in">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Account Settings</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Change your password securely using OTP verification and manage your login security preferences.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Change Password via OTP -->
+          <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+                <i data-lucide="key-round" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base">Change Password via OTP</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Verify an OTP sent to your registered email or mobile number to update your password.</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+              <p><span class="text-slate-400 font-semibold">Registered Email:</span> <span id="settings-user-email" class="font-mono font-bold">—</span></p>
+              <p><span class="text-slate-400 font-semibold">Registered Mobile:</span> <span id="settings-user-phone" class="font-mono font-bold">—</span></p>
+            </div>
+
+            <form id="settings-change-pwd-form" class="space-y-3.5">
+              <div>
+                <label for="settings-new-pwd" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">New Password <span class="text-rose-400">*</span></label>
+                <div class="relative">
+                  <input id="settings-new-pwd" type="password" required minlength="6" placeholder="At least 6 characters"
+                    class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+                  <button type="button" data-toggle-pwd="settings-new-pwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-500 cursor-pointer">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="settings-confirm-pwd" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Confirm New Password <span class="text-rose-400">*</span></label>
+                <div class="relative">
+                  <input id="settings-confirm-pwd" type="password" required minlength="6" placeholder="Re-enter new password"
+                    class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm" />
+                  <button type="button" data-toggle-pwd="settings-confirm-pwd" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-500 cursor-pointer">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <p id="settings-pwd-err" class="hidden text-xs font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></p>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                Verify OTP &amp; Change Password
+              </button>
+            </form>
+          </div>
+
+          <!-- Login OTP Channel Preference & Appearance -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+              <h3 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="smartphone" class="w-4 h-4 text-emerald-500"></i>
+                Default Login OTP Delivery
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pick your default channel for 2-step login OTPs (you can still switch anytime during sign-in).</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-settings-otp-pref="email" class="settings-otp-pref-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer">Email</button>
+                <button type="button" data-settings-otp-pref="mobile" class="settings-otp-pref-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer">Mobile</button>
+                <button type="button" data-settings-otp-pref="both" class="settings-otp-pref-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer">Both</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3">
+              <h3 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="palette" class="w-4 h-4 text-amber-500"></i>
+                Appearance
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Switch between Dark and Light mode across Comeback.</p>
+              <button id="settings-theme-toggle-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-2 cursor-pointer transition">
+                <i data-lucide="sun-moon" class="w-4 h-4 text-indigo-500"></i>
+                Toggle Dark / Light Theme
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="view-feedback" class="hidden app-section space-y-6 anim-in">
         <div>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Feedback & Update Requests</h2>
@@ -1834,7 +2222,6 @@
       }
 
       function getWorkspace() {
-        if (currentWorkspace) return currentWorkspace;
         if (currentUser && rootDB && rootDB.workspaces) {
           if (!rootDB.workspaces[currentUser.id]) {
             rootDB.workspaces[currentUser.id] = { habits: getStarterHabits(), logs: {}, focusSessions: [], auditLogs: [], alarms: [], alarmLogs: [] };
@@ -1842,7 +2229,7 @@
           currentWorkspace = rootDB.workspaces[currentUser.id];
           return currentWorkspace;
         }
-        return null;
+        return currentWorkspace || null;
       }
 
       async function persistRootDB() {
@@ -2192,6 +2579,10 @@
         if (adminNavBtn) {
           adminNavBtn.classList.toggle('hidden', user.role !== 'admin');
         }
+        const vaultNavBtn = document.getElementById('vault-nav-btn');
+        if (vaultNavBtn) {
+          vaultNavBtn.classList.toggle('hidden', user.role !== 'admin');
+        }
 
         updateYearCountdown();
         updateReminderDot();
@@ -2332,12 +2723,25 @@
         const target = document.getElementById(`view-${nav}`);
         if (target) target.classList.remove('hidden');
 
+        const isAdminUser = Boolean(currentUser && currentUser.role === 'admin');
+        if ((nav === 'vault' || nav === 'admin') && !isAdminUser) {
+          nav = 'today';
+          activeNav = 'today';
+          document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+          const todaySec = document.getElementById('view-today');
+          if (todaySec) todaySec.classList.remove('hidden');
+        }
+
         document.querySelectorAll('.nav-btn').forEach(btn => {
           const isActive = btn.dataset.nav === nav;
+          const isAdminOnlyBtn = btn.dataset.nav === 'admin' || btn.dataset.nav === 'vault';
+          const hiddenCls = (isAdminOnlyBtn && !isAdminUser) ? 'hidden ' : '';
+          const justifyCls = btn.dataset.nav === 'admin' ? 'justify-between gap-2' : 'gap-3';
           if (isActive) {
-            btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-md shadow-indigo-600/20 transition cursor-pointer';
+            btn.className = `${hiddenCls}nav-btn w-full flex items-center ${justifyCls} px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-md shadow-indigo-600/20 transition cursor-pointer`;
           } else {
-            btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer';
+            const extraText = btn.dataset.nav === 'admin' ? 'text-amber-500' : 'text-slate-600 dark:text-slate-300';
+            btn.className = `${hiddenCls}nav-btn w-full flex items-center ${justifyCls} px-3.5 py-2.5 rounded-xl text-sm font-semibold ${extraText} hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer`;
           }
         });
 
@@ -2351,13 +2755,12 @@
         if (nav === 'analytics') renderAnalyticsView();
         if (nav === 'focus') renderFocusView();
         if (nav === 'alarms') renderAlarmsView();
+        if (nav === 'idcard') renderLanyardIdCardView();
         if (nav === 'profile') renderProfileView();
+        if (nav === 'settings') renderSettingsView();
         if (nav === 'feedback') renderFeedbackView();
         if (nav === 'vault') renderVaultView();
-        if (nav === 'admin') {
-          if (currentUser && currentUser.role === 'admin') renderAdminView();
-          else switchAppNav('today');
-        }
+        if (nav === 'admin') renderAdminView();
         refreshIcons();
       }
 
@@ -3004,9 +3407,16 @@
 
           return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-              <td class="px-4 py-2.5 max-w-[230px]">
-                <p class="font-semibold text-sm truncate">${escapeHtml(u.name)}</p>
-                <p class="text-[11px] text-slate-400 truncate">${u.username ? `@${escapeHtml(u.username)} • ` : ``}${escapeHtml(u.email)}</p>
+              <td class="px-4 py-2.5 max-w-[240px]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <button type="button" data-view-photo="${escapeHtml(u.id)}" title="View profile photo" class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0 cursor-pointer hover:ring-2 hover:ring-indigo-400 transition">
+                    ${u.photo ? `<img src="${u.photo}" alt="${escapeHtml(u.name)}" class="w-full h-full object-cover" />` : escapeHtml((u.name || 'U').charAt(0).toUpperCase())}
+                  </button>
+                  <div class="min-w-0">
+                    <p class="font-semibold text-sm truncate">${escapeHtml(u.name)}</p>
+                    <p class="text-[11px] text-slate-400 truncate">${u.username ? `@${escapeHtml(u.username)} • ` : ``}${escapeHtml(u.email)}</p>
+                  </div>
+                </div>
               </td>
               <td class="px-3 py-2.5 text-xs font-mono text-slate-500 dark:text-slate-300 whitespace-nowrap">${escapeHtml(u.phone || '—')}</td>
               <td class="px-3 py-2.5 whitespace-nowrap">
@@ -3039,6 +3449,12 @@
           `;
         }).join('');
 
+        tbody.querySelectorAll('[data-view-photo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = rootDB.users.find(x => x.id === btn.dataset.viewPhoto);
+            if (target) openProfilePhotoLightbox(target);
+          });
+        });
         tbody.querySelectorAll('[data-admin-inspect]').forEach(btn => {
           btn.addEventListener('click', () => openInspectUserModal(btn.dataset.adminInspect));
         });
@@ -5608,6 +6024,13 @@ create policy "Allow app read/write on sankalp_state"
 
           if (data && data.data && typeof data.data === 'object' && Array.isArray(data.data.users)) {
             rootDB = mergeRootDatabases(rootDB, data.data);
+            if (currentUser) {
+              const refreshed = rootDB.users.find(u => u.id === currentUser.id);
+              if (refreshed) currentUser = refreshed;
+              if (rootDB.workspaces && rootDB.workspaces[currentUser.id]) {
+                currentWorkspace = rootDB.workspaces[currentUser.id];
+              }
+            }
           }
 
           await pushToSupabaseNow();
@@ -5720,6 +6143,144 @@ create policy "Allow app read/write on sankalp_state"
         }
       }
 
+
+
+      // ============================================================
+      // 8H. PROFILE PHOTO LIGHTBOX, SETTINGS VIEW & 3D LANYARD ID CARD
+      // ============================================================
+      function openProfilePhotoLightbox(user) {
+        if (!user) return;
+        const initials = (user.name || 'U').trim().charAt(0).toUpperCase();
+        openModal('Profile Picture', `
+          <div class="flex flex-col items-center text-center space-y-4">
+            <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-3xl overflow-hidden border-2 border-indigo-500/40 shadow-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white text-6xl font-black">
+              ${user.photo ? `<img src="${user.photo}" alt="${escapeHtml(user.name)}" class="w-full h-full object-cover" />` : escapeHtml(initials)}
+            </div>
+            <div>
+              <p class="text-base font-extrabold">${escapeHtml(user.name || 'Member')}</p>
+              <p class="text-xs text-slate-400">${user.username ? '@' + escapeHtml(user.username) + ' • ' : ''}${escapeHtml(user.email || '')}</p>
+              ${!user.photo ? '<p class="text-[11px] text-amber-400 mt-1">No custom photo uploaded yet — upload one in My Profile.</p>' : ''}
+            </div>
+            <button type="button" id="photo-lightbox-close" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">Close</button>
+          </div>
+        `);
+        const cb = document.getElementById('photo-lightbox-close');
+        if (cb) cb.addEventListener('click', closeModal);
+      }
+
+      function renderSettingsView() {
+        if (!currentUser) return;
+        const emEl = document.getElementById('settings-user-email');
+        const phEl = document.getElementById('settings-user-phone');
+        if (emEl) emEl.textContent = currentUser.email || 'Not set';
+        if (phEl) phEl.textContent = currentUser.phone || 'Not set (add in My Profile)';
+        const pref = currentUser.otpPreference || 'both';
+        document.querySelectorAll('.settings-otp-pref-btn').forEach(btn => {
+          const active = btn.dataset.settingsOtpPref === pref;
+          btn.className = `settings-otp-pref-btn py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer ${active ? 'bg-indigo-600 border-indigo-500 text-white shadow-md shadow-indigo-600/25' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400'}`;
+        });
+        refreshIcons();
+      }
+
+      let lanyardPhysicsBound = false;
+      function triggerLanyardStretchBounce() {
+        const ribbon = document.getElementById('lanyard-ribbon');
+        const rig = document.getElementById('lanyard-rig');
+        if (!ribbon || !rig) return;
+        rig.classList.add('dragging');
+        ribbon.style.height = '185px';
+        ribbon.style.transform = 'scaleX(0.84)';
+        setTimeout(() => {
+          ribbon.style.height = '82px';
+          ribbon.style.transform = 'scaleX(1)';
+          setTimeout(() => rig.classList.remove('dragging'), 560);
+        }, 280);
+      }
+
+      function initLanyardPhysicsOnce() {
+        if (lanyardPhysicsBound) return;
+        const card = document.getElementById('lanyard-card-3d');
+        const ribbon = document.getElementById('lanyard-ribbon');
+        const rig = document.getElementById('lanyard-rig');
+        if (!card || !ribbon || !rig) return;
+        lanyardPhysicsBound = true;
+
+        let isPointerDown = false;
+        let startY = 0;
+        let startX = 0;
+        let didDrag = false;
+
+        card.addEventListener('pointerdown', (e) => {
+          // Allow clicking photo without hijacking as drag
+          if (e.target && e.target.closest && e.target.closest('#lanyard-id-photo')) return;
+          isPointerDown = true;
+          didDrag = false;
+          startY = e.clientY;
+          startX = e.clientX;
+          rig.classList.add('dragging');
+          ribbon.classList.add('dragging');
+          try { card.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (!isPointerDown) return;
+          const dy = e.clientY - startY;
+          const dx = e.clientX - startX;
+          if (Math.abs(dy) > 6 || Math.abs(dx) > 6) didDrag = true;
+          // Rubber-band resistance formula for realistic ribbon stretch
+          const pull = Math.max(-18, Math.min(135, dy * 0.72));
+          const tilt = Math.max(-12, Math.min(12, dx * 0.08));
+          const stretchScaleX = pull > 0 ? Math.max(0.76, 1 - (pull / 520)) : 1;
+          ribbon.style.height = (82 + pull) + 'px';
+          ribbon.style.transform = `scaleX(${stretchScaleX.toFixed(3)})`;
+          rig.style.transform = `rotate(${(-tilt).toFixed(2)}deg)`;
+        });
+
+        const releasePointer = () => {
+          if (!isPointerDown) return;
+          isPointerDown = false;
+          ribbon.classList.remove('dragging');
+          ribbon.style.height = '82px';
+          ribbon.style.transform = 'scaleX(1)';
+          rig.style.transform = '';
+          setTimeout(() => rig.classList.remove('dragging'), 560);
+          if (!didDrag) {
+            card.classList.toggle('is-flipped');
+          }
+        };
+
+        card.addEventListener('pointerup', releasePointer);
+        card.addEventListener('pointercancel', releasePointer);
+      }
+
+      function renderLanyardIdCardView() {
+        if (!currentUser) return;
+        const memberCode = 'CB-' + String(currentUser.id || '0000').replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase();
+        const photoEl = document.getElementById('lanyard-id-photo');
+        if (photoEl) {
+          if (currentUser.photo) {
+            photoEl.innerHTML = `<img src="${currentUser.photo}" alt="${escapeHtml(currentUser.name)}" class="w-full h-full object-cover" />`;
+          } else {
+            photoEl.textContent = (currentUser.name || 'U').charAt(0).toUpperCase();
+          }
+        }
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('lanyard-id-name', currentUser.name || 'Comeback Member');
+        setTxt('lanyard-id-role', currentUser.role === 'admin' ? 'Owner • Administrator' : (currentUser.goal || 'Comeback Member'));
+        setTxt('lanyard-id-code', memberCode);
+        setTxt('lanyard-id-username', currentUser.username ? '@' + currentUser.username : '—');
+        setTxt('lanyard-id-email', currentUser.email || '—');
+        setTxt('lanyard-id-phone', currentUser.phone || '—');
+        setTxt('lanyard-id-joined', currentUser.createdAt ? new Date(currentUser.createdAt).toLocaleDateString() : '2027');
+
+        const qrCanvas = document.getElementById('lanyard-id-qr-canvas');
+        if (qrCanvas) {
+          const payload = getQrLoginPayloadForUser(currentUser);
+          drawQrToCanvas(qrCanvas, payload);
+        }
+        initLanyardPhysicsOnce();
+        refreshIcons();
+      }
 
       // ============================================================
       // 8G. 2-STEP OTP SECURITY ENGINE (EMAIL + MOBILE SMS + GATEWAY)
@@ -6544,23 +7105,31 @@ create policy "Allow app read/write on sankalp_state"
         });
         document.getElementById('alarm-create-form').addEventListener('submit', async (ev) => {
           ev.preventDefault();
-          const ws = getWorkspace();
-          if (!ws) return;
-          const time = document.getElementById('alarm-time-input').value;
-          if (!time) return showToast('Pick an alarm time.', 'error');
-          const label = document.getElementById('alarm-label-input').value.trim() || 'Discipline Wake-Up';
-          const tone = document.getElementById('alarm-tone-select').value;
-          const taskMode = document.getElementById('alarm-task-mode-select').value;
-          const days = Array.from(document.querySelectorAll('.alarm-day-btn.bg-indigo-600')).map(b => Number(b.dataset.alarmDay));
-          if (!Array.isArray(ws.alarms)) ws.alarms = [];
-          ws.alarms.push({ id: 'alm_' + Date.now(), time, label, tone, taskMode, days: days.length ? days : [0,1,2,3,4,5,6], enabled: true });
-          ws.alarms.sort((a, b) => a.time.localeCompare(b.time));
-          document.getElementById('alarm-label-input').value = '';
-          unlockAlarmAudio();
-          await persistRootDB();
-          renderAlarmsView();
-          startAlarmWatcher();
-          showToast(`Alarm set for ${time}! Keep sound enabled so it rings loudly.`, 'success');
+          try {
+            const ws = getWorkspace();
+            if (!ws) return showToast('Please sign in again to save alarms.', 'error');
+            const time = (document.getElementById('alarm-time-input').value || '').trim();
+            if (!time) return showToast('Please pick an alarm time first.', 'error');
+            const label = document.getElementById('alarm-label-input').value.trim() || 'Discipline Wake-Up';
+            const tone = document.getElementById('alarm-tone-select').value || 'classic';
+            const taskMode = document.getElementById('alarm-task-mode-select').value || 'auto';
+            const days = Array.from(document.querySelectorAll('.alarm-day-btn.bg-indigo-600')).map(b => Number(b.dataset.alarmDay));
+            if (!Array.isArray(ws.alarms)) ws.alarms = [];
+            const newAlarm = { id: 'alm_' + Date.now(), time, label, tone, taskMode, days: days.length ? days : [0,1,2,3,4,5,6], enabled: true };
+            ws.alarms.push(newAlarm);
+            ws.alarms.sort((a, b) => a.time.localeCompare(b.time));
+            lastTriggeredAlarmKeys.delete(newAlarm.id + '_' + getTodayISO() + '_' + newAlarm.time);
+            saveTriggeredAlarmKeys();
+            document.getElementById('alarm-label-input').value = '';
+            unlockAlarmAudio();
+            await persistRootDB();
+            pushToSupabaseNow().catch(() => {});
+            renderAlarmsView();
+            startAlarmWatcher();
+            showToast(`Alarm saved for ${time}!`, 'success');
+          } catch (err) {
+            showToast('Could not save alarm: ' + (err && err.message ? err.message : 'Unknown error'), 'error');
+          }
         });
         const almAlertsBtn = document.getElementById('alarm-enable-alerts-btn');
         if (almAlertsBtn) {
@@ -6737,26 +7306,20 @@ create policy "Allow app read/write on sankalp_state"
                 auditLogs: [],
               };
               addAuditLog(rootDB.workspaces[userObj.id], 'Account Created', 'Success', `Verified Email & Mobile OTP (${email})`);
+              recordUserLoginNotification(userObj, 'New Account (Email + Mobile OTP)');
               await persistRootDB();
+              pushToSupabaseNow().catch(() => {});
               updateAuthMeta();
               document.getElementById('register-form').reset();
               pendingRegPhoto = '';
               document.getElementById('reg-photo-preview').innerHTML = '<i data-lucide="user" class="w-5 h-5"></i>';
               document.getElementById('reg-photo-label').textContent = 'Upload & crop your photo';
               document.getElementById('reg-username-status').classList.add('hidden');
-              refreshIcons();
               document.getElementById('pwd-strength-bar').style.width = '0%';
               document.getElementById('pwd-strength-label').textContent = 'Weak';
-              switchAuthTab('login');
-              document.getElementById('login-identifier').value = email;
-              document.getElementById('login-password').value = '';
-              document.getElementById('login-password').focus();
-              const ls = document.getElementById('login-success');
-              if (ls) {
-                ls.textContent = 'Email & Mobile verified! Account created — sign in with your password & OTP.';
-                ls.classList.remove('hidden');
-              }
-              showToast('Email & Mobile verified! Account created.', 'success');
+              showToast(`Welcome to Comeback, ${userObj.name.split(' ')[0]}!`, 'success');
+              enterDashboard(userObj);
+              switchAppNav('today');
             }
           });
         });
@@ -7001,6 +7564,109 @@ create policy "Allow app read/write on sankalp_state"
         if (admOtpBtn) admOtpBtn.addEventListener('click', openAdminOtpGatewayModal);
         const admDelAllBtn = document.getElementById('admin-delete-all-users-btn');
         if (admDelAllBtn) admDelAllBtn.addEventListener('click', openAdminDeleteAllUsersModal);
+
+        // Clickable Profile Picture Lightbox Listeners
+        const sideAv = document.getElementById('user-avatar');
+        if (sideAv) sideAv.addEventListener('click', () => openProfilePhotoLightbox(currentUser));
+        const profAv = document.getElementById('profile-avatar-preview');
+        if (profAv) {
+          profAv.classList.add('cursor-pointer');
+          profAv.title = 'Click to view full photo';
+          profAv.addEventListener('click', () => openProfilePhotoLightbox(currentUser));
+        }
+        const oldIdAv = document.getElementById('idcard-avatar');
+        if (oldIdAv) {
+          oldIdAv.classList.add('cursor-pointer');
+          oldIdAv.title = 'Click to view full photo';
+          oldIdAv.addEventListener('click', () => openProfilePhotoLightbox(currentUser));
+        }
+        const lanyardAv = document.getElementById('lanyard-id-photo');
+        if (lanyardAv) {
+          lanyardAv.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openProfilePhotoLightbox(currentUser);
+          });
+        }
+
+        // 3D Lanyard ID Card Action Buttons
+        const lanFlipBtn = document.getElementById('lanyard-flip-btn');
+        if (lanFlipBtn) lanFlipBtn.addEventListener('click', () => {
+          const c = document.getElementById('lanyard-card-3d');
+          if (c) c.classList.toggle('is-flipped');
+        });
+        const lanPullBtn = document.getElementById('lanyard-pull-btn');
+        if (lanPullBtn) lanPullBtn.addEventListener('click', triggerLanyardStretchBounce);
+        const lanDlBtn = document.getElementById('lanyard-download-btn');
+        if (lanDlBtn) lanDlBtn.addEventListener('click', () => downloadUserIdCardPng(currentUser));
+        const lanResetBtn = document.getElementById('lanyard-reset-qr-btn');
+        if (lanResetBtn) lanResetBtn.addEventListener('click', async () => {
+          if (!currentUser) return;
+          currentUser.qrToken = generateUserQrToken(currentUser.id);
+          await persistRootDB();
+          pushToSupabaseNow().catch(() => {});
+          renderLanyardIdCardView();
+          showToast('Your Login QR code has been reset!', 'success');
+        });
+
+        // Settings Page: Change Password via OTP & Preferences
+        const setPwdForm = document.getElementById('settings-change-pwd-form');
+        if (setPwdForm) {
+          setPwdForm.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            if (!currentUser) return;
+            const errEl = document.getElementById('settings-pwd-err');
+            errEl.classList.add('hidden');
+            const newPwd = document.getElementById('settings-new-pwd').value;
+            const confPwd = document.getElementById('settings-confirm-pwd').value;
+            if (newPwd.length < 6) {
+              errEl.textContent = 'New password must be at least 6 characters long.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            if (newPwd !== confPwd) {
+              errEl.textContent = 'Passwords do not match. Please re-enter.';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            openOtpChallengeModal({
+              mode: 'login',
+              title: 'Verify OTP to Change Password',
+              email: currentUser.email,
+              phone: currentUser.phone,
+              defaultChoice: currentUser.otpPreference || (currentUser.phone ? 'both' : 'email'),
+              onVerified: async (chosenChannel) => {
+                const freshSalt = generateSalt();
+                currentUser.salt = freshSalt;
+                currentUser.pwdHash = await hashPassword(newPwd, freshSalt);
+                const ws = getWorkspace();
+                if (ws) addAuditLog(ws, 'Password Changed via OTP', 'Success', `Verified via ${chosenChannel}`);
+                await persistRootDB();
+                pushToSupabaseNow().catch(() => {});
+                setPwdForm.reset();
+                showToast('Password updated securely via OTP!', 'success');
+              }
+            });
+          });
+        }
+        document.querySelectorAll('.settings-otp-pref-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (!currentUser) return;
+            const pref = btn.dataset.settingsOtpPref;
+            if ((pref === 'mobile' || pref === 'both') && (!currentUser.phone || currentUser.phone.replace(/\D/g, '').length < 7)) {
+              showToast('Add a mobile number in My Profile first to use Mobile OTP.', 'error');
+              return;
+            }
+            currentUser.otpPreference = pref;
+            await persistRootDB();
+            pushToSupabaseNow().catch(() => {});
+            renderSettingsView();
+            showToast(`Default Login OTP set to ${pref.toUpperCase()}.`, 'success');
+          });
+        });
+        const setThemeBtn = document.getElementById('settings-theme-toggle-btn');
+        if (setThemeBtn) setThemeBtn.addEventListener('click', () => {
+          document.getElementById('desktop-theme-btn').click();
+        });
         const qrLoginBtn = document.getElementById('open-qr-login-btn');
         if (qrLoginBtn) qrLoginBtn.addEventListener('click', openQrLoginModal);
         const idDlBtn = document.getElementById('idcard-download-btn');
