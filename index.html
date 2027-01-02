@@ -296,19 +296,20 @@
     }
     .lanyard-ribbon {
       width: 44px;
-      height: 82px;
+      height: 86px;
       background:
+        linear-gradient(90deg, transparent 43%, rgba(163,230,53,0.75) 45%, rgba(16,185,129,0.9) 55%, transparent 57%),
         repeating-linear-gradient(
-          90deg,
-          rgba(255,255,255,0.09) 0px,
-          rgba(255,255,255,0.09) 2px,
+          -45deg,
+          rgba(255,255,255,0.06) 0px,
+          rgba(255,255,255,0.06) 2px,
           transparent 2px,
-          transparent 5px
+          transparent 6px
         ),
-        linear-gradient(180deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%);
-      border-left: 1px solid rgba(255,255,255,0.18);
-      border-right: 1px solid rgba(15,23,42,0.45);
-      box-shadow: inset 0 0 12px rgba(0,0,0,0.3), 0 8px 18px rgba(37,99,235,0.35);
+        linear-gradient(180deg, #0f172a 0%, #1e1b4b 55%, #090d16 100%);
+      border-left: 1px solid rgba(148,163,184,0.28);
+      border-right: 1px solid rgba(0,0,0,0.7);
+      box-shadow: inset 0 0 14px rgba(0,0,0,0.55), 0 10px 22px rgba(0,0,0,0.45);
       transform-origin: top center;
       transition: height 0.55s cubic-bezier(0.22, 1.45, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1.45, 0.36, 1);
       position: relative;
@@ -318,10 +319,10 @@
       transition: none;
     }
     .lanyard-clip {
-      width: 56px;
-      height: 46px;
+      width: 58px;
+      height: 48px;
       margin-top: -6px;
-      margin-bottom: -14px;
+      margin-bottom: -15px;
       z-index: 20;
       position: relative;
       display: flex;
@@ -330,30 +331,32 @@
       pointer-events: none;
     }
     .lanyard-clip-top {
-      width: 52px;
+      width: 54px;
       height: 24px;
-      border-radius: 5px;
-      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 45%, #94a3b8 100%);
-      border: 1px solid rgba(255,255,255,0.7);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      border-radius: 6px;
+      background: linear-gradient(135deg, #475569 0%, #cbd5e1 32%, #64748b 65%, #1e293b 100%);
+      border: 1px solid rgba(226,232,240,0.45);
+      box-shadow: 0 5px 12px rgba(0,0,0,0.55), inset 0 1px 1px rgba(255,255,255,0.65);
     }
     .lanyard-clip-hook {
       width: 18px;
-      height: 24px;
+      height: 25px;
       margin-top: -3px;
-      border-radius: 0 0 8px 8px;
-      background: linear-gradient(90deg, #e2e8f0 0%, #ffffff 50%, #94a3b8 100%);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.35);
+      border-radius: 0 0 9px 9px;
+      background: linear-gradient(90deg, #334155 0%, #e2e8f0 48%, #475569 100%);
+      border: 1px solid rgba(148,163,184,0.4);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.55);
     }
     .idcard-3d-shell {
-      width: 310px;
+      width: 318px;
       max-width: 90vw;
-      height: 486px;
+      height: 502px;
       position: relative;
       transform-style: preserve-3d;
       transition: transform 0.78s cubic-bezier(0.22, 1.18, 0.36, 1);
       cursor: grab;
       touch-action: none;
+      filter: drop-shadow(0 28px 34px rgba(2, 6, 23, 0.65));
     }
     .idcard-3d-shell:active {
       cursor: grabbing;
@@ -367,12 +370,14 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       border-radius: 26px;
-      padding: 13px;
-      background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 42%, #2563eb 72%, #1e3a8a 100%);
+      padding: 11px;
+      background:
+        linear-gradient(135deg, rgba(163,230,53,0.22) 0%, rgba(99,102,241,0.3) 38%, rgba(15,23,42,0.95) 62%, rgba(16,185,129,0.28) 100%),
+        linear-gradient(160deg, #334155 0%, #0f172a 45%, #1e293b 78%, #020617 100%);
       box-shadow:
-        0 24px 50px rgba(15, 23, 42, 0.55),
-        inset 0 2px 3px rgba(255, 255, 255, 0.45),
-        inset 0 -3px 6px rgba(15, 23, 42, 0.45);
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.38),
+        inset 0 -2.5px 5px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(148, 163, 184, 0.25);
       display: flex;
       flex-direction: column;
     }
@@ -380,25 +385,65 @@
       transform: rotateY(180deg);
     }
     .idcard-slot-cutout {
-      width: 58px;
+      width: 60px;
       height: 11px;
       border-radius: 999px;
-      background: #0f172a;
-      border: 1.5px solid rgba(255,255,255,0.45);
-      margin: 2px auto 10px;
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.7);
+      background: #020617;
+      border: 1.5px solid rgba(148,163,184,0.45);
+      margin: 2px auto 9px;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.9);
     }
     .idcard-inner-sheet {
       flex: 1;
       border-radius: 17px;
-      background: #ffffff;
-      color: #0f172a;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(163,230,53,0.12), transparent 36%),
+        radial-gradient(circle at 12% 85%, rgba(99,102,241,0.18), transparent 42%),
+        linear-gradient(165deg, #0b1120 0%, #0f172a 48%, #090d16 100%);
+      color: #f8fafc;
       position: relative;
       overflow: hidden;
-      box-shadow: inset 0 0 0 1.5px rgba(203,213,225,0.9);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), inset 0 12px 24px rgba(255,255,255,0.03);
       display: flex;
       flex-direction: column;
     }
+    .idcard-holo-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(118deg, transparent 22%, rgba(163,230,53,0.08) 42%, rgba(255,255,255,0.13) 49%, rgba(99,102,241,0.10) 56%, transparent 72%);
+      background-size: 220% 220%;
+      animation: holoDrift 6.5s ease-in-out infinite;
+    }
+    @keyframes holoDrift {
+      0%, 100% { background-position: 0% 20%; }
+      50% { background-position: 100% 80%; }
+    }
+    .idcard-micro-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: radial-gradient(rgba(148,163,184,0.45) 0.75px, transparent 0.75px);
+      background-size: 11px 11px;
+    }
+    .idcard-emv-chip {
+      width: 34px;
+      height: 25px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #fde68a 0%, #d97706 42%, #fef08a 68%, #92400e 100%);
+      border: 1px solid rgba(254,240,138,0.65);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.28), 0 2px 5px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .idcard-emv-chip::before, .idcard-emv-chip::after {
+      content: '';
+      position: absolute;
+      background: rgba(120, 53, 15, 0.45);
+    }
+    .idcard-emv-chip::before { left: 32%; right: 32%; top: 0; bottom: 0; border-left: 1px solid rgba(120,53,15,0.45); border-right: 1px solid rgba(120,53,15,0.45); background: transparent; }
+    .idcard-emv-chip::after { top: 48%; left: 0; right: 0; height: 1px; }
     .idcard-signature {
       font-family: 'Brush Script MT', 'Segoe Script', Georgia, cursive;
       font-style: italic;
@@ -1561,16 +1606,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">My Comeback ID Card</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Pull down to stretch the lanyard ribbon, click your photo to zoom, or flip the card to reveal your scannable Login QR Code.</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Grab and pull the card down to stretch the lanyard, click your photo to zoom, or flip to show your scannable Login QR Code.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="lanyard-flip-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer shadow-lg shadow-indigo-600/20">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
               Flip Card
-            </button>
-            <button id="lanyard-pull-btn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer">
-              <i data-lucide="move-vertical" class="w-4 h-4"></i>
-              Stretch Ribbon
             </button>
             <button id="lanyard-download-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
               <i data-lucide="download" class="w-4 h-4"></i>
@@ -1582,9 +1623,12 @@
           </div>
         </div>
 
-        <div class="rounded-3xl bg-gradient-to-b from-slate-100 via-sky-50 to-indigo-100/70 dark:from-slate-900 dark:via-slate-950 dark:to-indigo-950/50 border border-slate-200 dark:border-slate-800 px-4 pb-12 pt-0 flex flex-col items-center overflow-hidden relative">
+        <div class="rounded-3xl bg-gradient-to-b from-slate-200/80 via-slate-100 to-indigo-100/60 dark:from-[#060913] dark:via-[#0b1120] dark:to-[#0f172a] border border-slate-200 dark:border-slate-800 px-4 pb-12 pt-0 flex flex-col items-center overflow-hidden relative">
+          <!-- Ambient Glow Behind Hanging Card -->
+          <div class="pointer-events-none absolute top-44 w-72 h-72 rounded-full bg-indigo-600/15 dark:bg-emerald-500/10 blur-3xl"></div>
+
           <!-- Top Lanyard Anchor Bar -->
-          <div class="w-28 h-2.5 rounded-b-full bg-slate-800 dark:bg-slate-700 shadow-md z-30"></div>
+          <div class="w-28 h-2.5 rounded-b-full bg-slate-800 dark:bg-slate-700 shadow-md z-30 border-x border-b border-white/10"></div>
 
           <!-- Interactive Hanging Rig -->
           <div class="idcard-stage flex flex-col items-center">
@@ -1595,71 +1639,87 @@
                 <div class="lanyard-clip-hook"></div>
               </div>
 
-              <!-- 3D Flippable Vertical Aluminum Metallic ID Card -->
+              <!-- 3D Flippable Vertical Brushed Titanium Obsidian ID Card -->
               <div id="lanyard-card-3d" class="idcard-3d-shell" title="Drag down to stretch ribbon • Tap to flip">
                 <!-- FRONT FACE -->
                 <div class="idcard-face idcard-face-front">
                   <div class="idcard-slot-cutout"></div>
                   <div class="idcard-inner-sheet">
-                    <!-- Decorative Left Navy-Blue Curved Wave -->
-                    <svg class="absolute inset-y-0 left-0 h-full w-24 pointer-events-none" viewBox="0 0 100 440" preserveAspectRatio="none">
-                      <path d="M0,0 L72,0 C18,125 18,315 72,440 L0,440 Z" fill="#1e2952" />
-                      <path d="M0,0 L52,0 C5,125 5,315 52,440 L0,440 Z" fill="#2563eb" opacity="0.45" />
+                    <div class="idcard-micro-grid"></div>
+                    <div class="idcard-holo-sheen"></div>
+                    <!-- Subtle Left Emerald-Indigo Accent Curve -->
+                    <svg class="absolute inset-y-0 left-0 h-full w-20 pointer-events-none opacity-80" viewBox="0 0 80 460" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="cbCardCurve" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#6366f1" stop-opacity="0.55" />
+                          <stop offset="50%" stop-color="#10b981" stop-opacity="0.35" />
+                          <stop offset="100%" stop-color="#84cc16" stop-opacity="0.5" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M0,0 L48,0 C10,130 10,330 48,460 L0,460 Z" fill="url(#cbCardCurve)" />
                     </svg>
 
-                    <div class="relative z-10 flex flex-col items-center text-center px-5 pt-4 pb-3 flex-1">
-                      <!-- Brand Header -->
-                      <div class="flex items-center gap-2 mb-3">
-                        <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-950 border border-lime-400/50 shrink-0 volt-live-icon">
-                          <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Comeback" class="comeback-live-icon-img w-full h-full object-cover" />
+                    <div class="relative z-10 flex flex-col items-center text-center px-5 pt-4 pb-3.5 flex-1">
+                      <!-- Brand Header + Verified Pill -->
+                      <div class="w-full flex items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                          <div class="w-8 h-8 rounded-lg overflow-hidden bg-slate-950 border border-lime-400/50 shrink-0 volt-live-icon">
+                            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Comeback" class="comeback-live-icon-img w-full h-full object-cover" />
+                          </div>
+                          <div class="text-left leading-tight">
+                            <p class="text-xs font-black tracking-[0.2em] text-white">COMEBACK</p>
+                            <p class="text-[8.5px] font-bold uppercase tracking-widest text-lime-400">Discipline Vault</p>
+                          </div>
                         </div>
-                        <div class="text-left leading-tight">
-                          <p class="text-xs font-black tracking-[0.18em] text-slate-900">COMEBACK</p>
-                          <p class="text-[9px] font-bold uppercase tracking-widest text-blue-600">Discipline Vault</p>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[8.5px] font-extrabold uppercase tracking-wider text-emerald-300">Verified</span>
+                      </div>
+
+                      <!-- Circular Clickable User Photo + Smart Chip -->
+                      <div class="relative flex items-center justify-center w-full mt-0.5">
+                        <div class="idcard-emv-chip absolute left-1 top-1/2 -translate-y-1/2" title="Encrypted Smart Pass"></div>
+                        <div id="lanyard-id-photo" title="Click to view full photo" class="w-28 h-28 rounded-full p-[3px] bg-gradient-to-tr from-indigo-500 via-emerald-400 to-lime-400 shadow-xl shadow-emerald-950/60 cursor-pointer hover:scale-105 transition">
+                          <div id="lanyard-id-photo-inner" class="w-full h-full rounded-full bg-slate-900 text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden">U</div>
                         </div>
                       </div>
 
-                      <!-- Circular Clickable User Photo -->
-                      <div id="lanyard-id-photo" title="Click to view full photo" class="w-28 h-28 rounded-full border-4 border-[#1e2952] shadow-lg bg-gradient-to-br from-indigo-600 to-blue-500 text-white text-3xl font-extrabold flex items-center justify-center overflow-hidden cursor-pointer hover:scale-105 transition">
-                        U
-                      </div>
+                      <h3 id="lanyard-id-name" class="mt-3 text-lg font-black tracking-tight text-white uppercase leading-tight truncate max-w-full">Member Name</h3>
+                      <p id="lanyard-id-role" class="text-[11px] font-bold text-emerald-400 mt-0.5 truncate max-w-full">Discipline Member</p>
 
-                      <h3 id="lanyard-id-name" class="mt-3 text-lg font-black tracking-tight text-slate-900 uppercase leading-tight truncate max-w-full">Member Name</h3>
-                      <p id="lanyard-id-role" class="text-xs font-bold text-blue-600 mt-0.5 truncate max-w-full">Discipline Member</p>
+                      <!-- Embossed Unique Member ID Pill -->
+                      <div class="mt-2.5 px-3 py-1 rounded-lg bg-white/5 border border-white/10 shadow-inner">
+                        <span id="lanyard-id-code" class="font-mono text-xs font-extrabold tracking-[0.14em] text-lime-300">CB-2027-000000</span>
+                      </div>
 
                       <!-- Details Table -->
-                      <div class="mt-3.5 w-full pl-5 pr-1 text-left text-[11px] space-y-1.5 text-slate-700">
+                      <div class="mt-3 w-full px-2 text-left text-[11px] space-y-1.5 text-slate-300">
                         <div class="flex items-center gap-1.5">
-                          <span class="w-12 font-bold text-slate-500 shrink-0">ID</span>
-                          <span class="text-slate-400">:</span>
-                          <span id="lanyard-id-code" class="font-mono font-bold text-slate-900 truncate">CB-0000</span>
+                          <span class="w-12 font-bold text-slate-500 uppercase text-[9.5px] shrink-0">User</span>
+                          <span class="text-slate-600">:</span>
+                          <span id="lanyard-id-username" class="font-mono font-semibold text-indigo-300 truncate">@member</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                          <span class="w-12 font-bold text-slate-500 shrink-0">User</span>
-                          <span class="text-slate-400">:</span>
-                          <span id="lanyard-id-username" class="font-mono font-semibold text-blue-700 truncate">@member</span>
+                          <span class="w-12 font-bold text-slate-500 uppercase text-[9.5px] shrink-0">Email</span>
+                          <span class="text-slate-600">:</span>
+                          <span id="lanyard-id-email" class="truncate text-slate-200">member@email.com</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                          <span class="w-12 font-bold text-slate-500 shrink-0">Email</span>
-                          <span class="text-slate-400">:</span>
-                          <span id="lanyard-id-email" class="truncate font-medium">member@email.com</span>
+                          <span class="w-12 font-bold text-slate-500 uppercase text-[9.5px] shrink-0">Phone</span>
+                          <span class="text-slate-600">:</span>
+                          <span id="lanyard-id-phone" class="font-mono text-slate-200 truncate">+91 —</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                          <span class="w-12 font-bold text-slate-500 shrink-0">Phone</span>
-                          <span class="text-slate-400">:</span>
-                          <span id="lanyard-id-phone" class="font-mono truncate">+91 —</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                          <span class="w-12 font-bold text-slate-500 shrink-0">Joined</span>
-                          <span class="text-slate-400">:</span>
-                          <span id="lanyard-id-joined" class="truncate">—</span>
+                          <span class="w-12 font-bold text-slate-500 uppercase text-[9.5px] shrink-0">Joined</span>
+                          <span class="text-slate-600">:</span>
+                          <span id="lanyard-id-joined" class="text-slate-300 truncate">—</span>
                         </div>
                       </div>
 
                       <!-- Footer Barcode Strip -->
                       <div class="mt-auto pt-3 w-full flex flex-col items-center">
-                        <div class="h-6 w-40 opacity-80" style="background: repeating-linear-gradient(90deg, #0f172a 0px, #0f172a 2px, transparent 2px, transparent 4px, #0f172a 4px, #0f172a 5px, transparent 5px, transparent 8px);"></div>
-                        <p class="text-[9px] font-bold tracking-widest text-slate-500 mt-1">TAP CARD TO FLIP FOR QR LOGIN</p>
+                        <div class="h-5 w-44 rounded-sm bg-white/95 px-2 py-1 flex items-center justify-center">
+                          <div class="h-full w-full" style="background: repeating-linear-gradient(90deg, #090d16 0px, #090d16 2px, transparent 2px, transparent 4px, #090d16 4px, #090d16 5px, transparent 5px, transparent 8px);"></div>
+                        </div>
+                        <p class="text-[8.5px] font-bold tracking-[0.18em] text-slate-400 mt-1.5">TAP CARD TO FLIP FOR QR LOGIN</p>
                       </div>
                     </div>
                   </div>
@@ -1669,43 +1729,43 @@
                 <div class="idcard-face idcard-face-back">
                   <div class="idcard-slot-cutout"></div>
                   <div class="idcard-inner-sheet">
-                    <!-- Top Navy Arc -->
-                    <svg class="absolute top-0 inset-x-0 w-full h-16 pointer-events-none" viewBox="0 0 300 65" preserveAspectRatio="none">
-                      <path d="M0,0 L300,0 L300,32 Q150,0 0,32 Z" fill="#1e2952" />
-                    </svg>
+                    <div class="idcard-micro-grid"></div>
+                    <div class="idcard-holo-sheen"></div>
+                    <!-- Top Magnetic Stripe -->
+                    <div class="w-full h-9 mt-3 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-y border-white/10"></div>
 
-                    <div class="relative z-10 flex flex-col items-center text-center px-5 pt-7 pb-4 flex-1">
+                    <div class="relative z-10 flex flex-col items-center text-center px-5 pt-3.5 pb-4 flex-1">
                       <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg overflow-hidden bg-slate-950 border border-lime-400/50 shrink-0">
+                        <div class="w-6 h-6 rounded-md overflow-hidden bg-slate-950 border border-lime-400/50 shrink-0">
                           <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Comeback" class="comeback-live-icon-img w-full h-full object-cover" />
                         </div>
-                        <p class="text-xs font-black tracking-[0.18em] text-slate-900">COMEBACK</p>
+                        <p class="text-[11px] font-black tracking-[0.2em] text-white">COMEBACK PASS</p>
                       </div>
 
                       <!-- Scannable Login QR Code -->
-                      <div class="mt-3 p-2.5 rounded-2xl bg-white border-2 border-[#1e2952] shadow-md">
+                      <div class="mt-3 p-2.5 rounded-2xl bg-white border-2 border-emerald-400/70 shadow-lg shadow-emerald-950/40">
                         <canvas id="lanyard-id-qr-canvas" width="144" height="144" class="w-36 h-36 block"></canvas>
                       </div>
-                      <p class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 mt-2">Scan QR Code for Instant Login</p>
+                      <p class="text-[10px] font-extrabold uppercase tracking-wider text-lime-400 mt-2">Scan QR Code for Instant Login</p>
 
                       <!-- Member Rules -->
-                      <ul class="mt-3 text-left text-[10.5px] text-slate-600 space-y-1.5 w-full px-1 leading-snug">
+                      <ul class="mt-2.5 text-left text-[10px] text-slate-300 space-y-1.5 w-full px-1 leading-snug">
                         <li class="flex items-start gap-1.5">
-                          <span class="w-1.5 h-1.5 rounded-full bg-[#1e2952] mt-1 shrink-0"></span>
-                          <span>This personal ID card grants encrypted QR access to your Comeback habit &amp; alarm vault.</span>
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1 shrink-0"></span>
+                          <span>Encrypted personal pass linked to your unique Comeback Member ID.</span>
                         </li>
                         <li class="flex items-start gap-1.5">
-                          <span class="w-1.5 h-1.5 rounded-full bg-[#1e2952] mt-1 shrink-0"></span>
-                          <span>Keep your QR private. Reset it anytime if your card is shared or lost.</span>
+                          <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-1 shrink-0"></span>
+                          <span>Keep your QR private — reset it anytime if your card is shared or lost.</span>
                         </li>
                       </ul>
 
                       <!-- Signature -->
-                      <div class="mt-auto pt-3 w-full flex flex-col items-center">
-                        <p class="text-[9px] font-semibold uppercase tracking-widest text-slate-400">Authorized Signature</p>
-                        <p class="idcard-signature text-2xl text-slate-800 leading-none mt-1">Shadab Alam</p>
-                        <div class="w-28 h-px bg-slate-300 mt-1"></div>
-                        <p class="text-[9px] text-slate-400 mt-1">© 2027 Comeback • Official Pass</p>
+                      <div class="mt-auto pt-2.5 w-full flex flex-col items-center">
+                        <p class="text-[8.5px] font-semibold uppercase tracking-widest text-slate-500">Authorized Signature</p>
+                        <p class="idcard-signature text-2xl text-emerald-300 leading-none mt-1">Shadab Alam</p>
+                        <div class="w-28 h-px bg-slate-700 mt-1"></div>
+                        <p class="text-[8.5px] text-slate-500 mt-1">© 2027 Comeback • Official Member ID</p>
                       </div>
                     </div>
                   </div>
@@ -1715,7 +1775,7 @@
           </div>
 
           <p class="mt-6 text-xs text-slate-500 dark:text-slate-400 text-center">
-            Tip: Grab and pull the ID card downward to feel the elastic lanyard stretch, or tap anywhere on the card to flip between Front &amp; QR Back.
+            Pull the ID card downward to stretch the lanyard, or tap anywhere on the card to flip between Front &amp; QR Back.
           </p>
         </div>
       </section>
@@ -2180,7 +2240,7 @@
         data.users.forEach(u => {
           if (!u.status) u.status = 'active';
           if (!u.qrToken) u.qrToken = generateUserQrToken(u.id);
-          if (!u.memberCode) u.memberCode = 'CB-' + String(hashStringToInt(u.id || u.email)).slice(-4).padStart(4, '0');
+          ensureUniqueMemberCode(u, data.users);
           if (!data.workspaces[u.id]) {
             data.workspaces[u.id] = { habits: [], logs: {}, focusSessions: [], auditLogs: [] };
           }
@@ -2219,6 +2279,29 @@
           } catch (e) {}
         }
         rootDB = migrateRootDB(saved);
+      }
+
+      function generateUniqueMemberCode(existingUsers = []) {
+        const used = new Set((existingUsers || []).map(x => x && x.memberCode).filter(Boolean));
+        for (let attempt = 0; attempt < 50; attempt++) {
+          const arr = new Uint32Array(1);
+          crypto.getRandomValues(arr);
+          const num = String(100000 + (arr[0] % 900000));
+          const candidate = `CB-2027-${num}`;
+          if (!used.has(candidate)) return candidate;
+        }
+        return `CB-2027-${String(Date.now()).slice(-6)}`;
+      }
+
+      function ensureUniqueMemberCode(user, existingUsers) {
+        if (!user) return 'CB-2027-000000';
+        const list = existingUsers || (rootDB && rootDB.users) || [];
+        const isModernUnique = /^CB-2027-\d{6}$/.test(user.memberCode || '');
+        const isDuplicate = isModernUnique && list.some(other => other && other.id !== user.id && other.memberCode === user.memberCode);
+        if (!isModernUnique || isDuplicate) {
+          user.memberCode = generateUniqueMemberCode(list.filter(other => other && other.id !== user.id));
+        }
+        return user.memberCode;
       }
 
       function getWorkspace() {
@@ -3413,7 +3496,7 @@
                     ${u.photo ? `<img src="${u.photo}" alt="${escapeHtml(u.name)}" class="w-full h-full object-cover" />` : escapeHtml((u.name || 'U').charAt(0).toUpperCase())}
                   </button>
                   <div class="min-w-0">
-                    <p class="font-semibold text-sm truncate">${escapeHtml(u.name)}</p>
+                    <p class="font-semibold text-sm truncate">${escapeHtml(u.name)} <span class="font-mono text-[10px] text-lime-500 font-bold ml-1">${escapeHtml(ensureUniqueMemberCode(u, rootDB.users))}</span></p>
                     <p class="text-[11px] text-slate-400 truncate">${u.username ? `@${escapeHtml(u.username)} • ` : ``}${escapeHtml(u.email)}</p>
                   </div>
                 </div>
@@ -5290,7 +5373,7 @@
       function renderUserIdCard(user) {
         if (!user) return;
         if (!user.qrToken) user.qrToken = generateUserQrToken(user.id);
-        if (!user.memberCode) user.memberCode = 'CB-' + String(hashStringToInt(user.id || user.email)).slice(-4).padStart(4, '0');
+        ensureUniqueMemberCode(user, rootDB.users);
 
         const codeEl = document.getElementById('idcard-member-code');
         const roleEl = document.getElementById('idcard-role-badge');
@@ -6191,7 +6274,7 @@ create policy "Allow app read/write on sankalp_state"
         ribbon.style.height = '185px';
         ribbon.style.transform = 'scaleX(0.84)';
         setTimeout(() => {
-          ribbon.style.height = '82px';
+          ribbon.style.height = '86px';
           ribbon.style.transform = 'scaleX(1)';
           setTimeout(() => rig.classList.remove('dragging'), 560);
         }, 280);
@@ -6231,7 +6314,7 @@ create policy "Allow app read/write on sankalp_state"
           const pull = Math.max(-18, Math.min(135, dy * 0.72));
           const tilt = Math.max(-12, Math.min(12, dx * 0.08));
           const stretchScaleX = pull > 0 ? Math.max(0.76, 1 - (pull / 520)) : 1;
-          ribbon.style.height = (82 + pull) + 'px';
+          ribbon.style.height = (86 + pull) + 'px';
           ribbon.style.transform = `scaleX(${stretchScaleX.toFixed(3)})`;
           rig.style.transform = `rotate(${(-tilt).toFixed(2)}deg)`;
         });
@@ -6240,7 +6323,7 @@ create policy "Allow app read/write on sankalp_state"
           if (!isPointerDown) return;
           isPointerDown = false;
           ribbon.classList.remove('dragging');
-          ribbon.style.height = '82px';
+          ribbon.style.height = '86px';
           ribbon.style.transform = 'scaleX(1)';
           rig.style.transform = '';
           setTimeout(() => rig.classList.remove('dragging'), 560);
@@ -6255,8 +6338,12 @@ create policy "Allow app read/write on sankalp_state"
 
       function renderLanyardIdCardView() {
         if (!currentUser) return;
-        const memberCode = 'CB-' + String(currentUser.id || '0000').replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase();
-        const photoEl = document.getElementById('lanyard-id-photo');
+        const prevCode = currentUser.memberCode;
+        const memberCode = ensureUniqueMemberCode(currentUser, rootDB.users);
+        if (prevCode !== memberCode) {
+          persistRootDB().catch(() => {});
+        }
+        const photoEl = document.getElementById('lanyard-id-photo-inner');
         if (photoEl) {
           if (currentUser.photo) {
             photoEl.innerHTML = `<img src="${currentUser.photo}" alt="${escapeHtml(currentUser.name)}" class="w-full h-full object-cover" />`;
@@ -7283,6 +7370,7 @@ create policy "Allow app read/write on sankalp_state"
               const nowIso = new Date().toISOString();
               const userObj = {
                 id: uid('usr'),
+                memberCode: generateUniqueMemberCode(rootDB.users),
                 name,
                 username,
                 email,
@@ -7594,8 +7682,7 @@ create policy "Allow app read/write on sankalp_state"
           const c = document.getElementById('lanyard-card-3d');
           if (c) c.classList.toggle('is-flipped');
         });
-        const lanPullBtn = document.getElementById('lanyard-pull-btn');
-        if (lanPullBtn) lanPullBtn.addEventListener('click', triggerLanyardStretchBounce);
+
         const lanDlBtn = document.getElementById('lanyard-download-btn');
         if (lanDlBtn) lanDlBtn.addEventListener('click', () => downloadUserIdCardPng(currentUser));
         const lanResetBtn = document.getElementById('lanyard-reset-qr-btn');
