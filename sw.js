@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sankalp-pwa-v8';
+const CACHE_NAME = 'sankalp-pwa-v9';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -57,4 +57,9 @@ self.addEventListener('fetch', (event) => {
       return res;
     }))
   );
+});
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
