@@ -1833,6 +1833,18 @@
         rootDB = migrateRootDB(saved);
       }
 
+      function getWorkspace() {
+        if (currentWorkspace) return currentWorkspace;
+        if (currentUser && rootDB && rootDB.workspaces) {
+          if (!rootDB.workspaces[currentUser.id]) {
+            rootDB.workspaces[currentUser.id] = { habits: getStarterHabits(), logs: {}, focusSessions: [], auditLogs: [], alarms: [], alarmLogs: [] };
+          }
+          currentWorkspace = rootDB.workspaces[currentUser.id];
+          return currentWorkspace;
+        }
+        return null;
+      }
+
       async function persistRootDB() {
         rootDB.schemaVersion = DB_SCHEMA_VERSION;
         rootDB.lastSavedAt = new Date().toISOString();
@@ -3444,9 +3456,12 @@
         `);
         document.getElementById('adm-del-cancel').addEventListener('click', closeModal);
         document.getElementById('adm-del-confirm').addEventListener('click', async () => {
+          if (!Array.isArray(rootDB.deletedUserIds)) rootDB.deletedUserIds = [];
+          if (!rootDB.deletedUserIds.includes(userId)) rootDB.deletedUserIds.push(userId);
           rootDB.users = rootDB.users.filter(x => x.id !== userId);
           delete rootDB.workspaces[userId];
           await persistRootDB();
+          await pushToSupabaseNow().catch(() => {});
           closeModal();
           renderAdminView();
           showToast(`Deleted user ${u.name}.`, 'info');
@@ -3494,8 +3509,8 @@
           errEl.classList.add('hidden');
           const phrase = document.getElementById('adm-del-all-phrase').value.trim();
           const pwd = document.getElementById('adm-del-all-pwd').value;
-          if (phrase !== 'DELETE ALL') {
-            errEl.textContent = 'Please type DELETE ALL exactly to confirm.';
+          if (phrase.replace(/\s+/g, ' ').toUpperCase() !== 'DELETE ALL') {
+            errEl.textContent = 'Please type DELETE ALL to confirm.';
             errEl.classList.remove('hidden');
             return;
           }
@@ -3506,14 +3521,19 @@
             return;
           }
           const removedIds = new Set(nonAdminUsers.map(u => u.id));
+          if (!Array.isArray(rootDB.deletedUserIds)) rootDB.deletedUserIds = [];
+          removedIds.forEach(id => {
+            if (!rootDB.deletedUserIds.includes(id)) rootDB.deletedUserIds.push(id);
+            delete rootDB.workspaces[id];
+          });
           rootDB.users = rootDB.users.filter(u => u.role === 'admin');
-          removedIds.forEach(id => { delete rootDB.workspaces[id]; });
           if (Array.isArray(rootDB.loginNotifications)) {
             rootDB.loginNotifications = rootDB.loginNotifications.filter(n => !removedIds.has(n.userId));
           }
           const ws = getWorkspace();
           if (ws) addAuditLog(ws, 'Deleted All Users', 'Warning', `Removed ${removedIds.size} non-admin account(s)`);
           await persistRootDB();
+          await pushToSupabaseNow().catch(() => {});
           closeModal();
           renderAdminView();
           updateAdminUnreadBadge();
@@ -5524,6 +5544,29 @@ create policy "Allow app read/write on sankalp_state"
         merged.loginNotifications = Array.from(notifMap.values())
           .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')))
           .slice(0, 100);
+
+        // Merge deletedUserIds tombstones so deleted users never resurrect from cloud
+        const delSet = new Set([
+          ...(Array.isArray(merged.deletedUserIds) ? merged.deletedUserIds : []),
+          ...(Array.isArray(loc.deletedUserIds) ? loc.deletedUserIds : [])
+        ]);
+        if (delSet.size) {
+          merged.deletedUserIds = Array.from(delSet);
+          merged.users = merged.users.filter(u => u.role === 'admin' || !delSet.has(u.id));
+          delSet.forEach(id => { if (merged.workspaces) delete merged.workspaces[id]; });
+          if (Array.isArray(merged.loginNotifications)) {
+            merged.loginNotifications = merged.loginNotifications.filter(n => !delSet.has(n.userId));
+          }
+        }
+
+        // Preserve OTP Gateway configuration (prefer non-empty local or remote)
+        if (loc.otpConfig || merged.otpConfig) {
+          const baseOtp = Object.assign({}, merged.otpConfig || {}, loc.otpConfig || {});
+          if (merged.otpConfig && merged.otpConfig.emailProvider && merged.otpConfig.emailProvider !== 'none' && (!loc.otpConfig || loc.otpConfig.emailProvider === 'none')) {
+            Object.assign(baseOtp, merged.otpConfig);
+          }
+          merged.otpConfig = baseOtp;
+        }
 
         merged.settings = Object.assign({}, loc.settings || {}, merged.settings || {});
         return migrateRootDB(merged);
